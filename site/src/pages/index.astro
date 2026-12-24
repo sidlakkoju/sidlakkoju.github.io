@@ -139,10 +139,6 @@ const structuredData = {
 							<ProjectCard href={p.href} title={p.title} tagline={p.tagline} icon={p.icon} transitionName={`project-${p.slug}`} />
 						</li>
 					))}
-					<!-- Keeps one project from looking lonely. Remove once there are two. -->
-					<li class="reveal" style={`--i: ${projects.length + 1}`} aria-hidden="true">
-						<div class="more-soon">More soon</div>
-					</li>
 				</ul>
 			</div>
 		</section>
@@ -1850,25 +1846,6 @@ const structuredData = {
 			.shelf-grid > li {
 				display: flex;
 				pointer-events: auto;
-			}
-			/* A reserved slot, not a disabled card: a soft hairline outline (no
-			   fill, so it never reads as a control) and legible label. */
-			.more-soon {
-				display: grid;
-				place-items: center;
-				box-sizing: border-box;
-				width: 100%;
-				min-height: 84px;
-				border: 1px dashed rgba(255, 255, 255, 0.28);
-				border-radius: var(--lg-radius-lg);
-				color: var(--lg-label-secondary);
-				font-size: 15px;
-				font-weight: 500;
-				line-height: 20px;
-				letter-spacing: -0.2px;
-				cursor: default;
-				-webkit-user-select: none;
-				user-select: none;
 			}
 			@media (max-width: 820px) {
 				.shelf {
