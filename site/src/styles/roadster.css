@@ -1,0 +1,148 @@
+@font-face{font-family:'Roadster Display';src:url(/roadster-racing/assets/RoadsterDisplay.ttf) format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(/roadster-racing/assets/JetBrainsMono.ttf) format('truetype');font-weight:100 800;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(/roadster-racing/assets/InterTight.ttf) format('truetype');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:black;color:#fff8e9;font-family:'Inter Tight',system-ui,sans-serif}
+.show{position:relative;width:100%;height:100vh;height:100dvh;container-type:size;background:#000;color:#fff8e9;--ink:#0c0d11;--paper:#fff8e9}
+button,a{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:6px}
+h1,h2,p{margin:0}
+.wordmark,.shot strong,.finish h2,.stamp,.panel h2,.platforms>*{
+ font-family:'Roadster Display','Inter Tight',sans-serif;
+ font-weight:700;
+ font-style:normal;
+ font-synthesis:none;
+ letter-spacing:normal;
+ text-transform:uppercase;
+}
+.scroll{position:relative;height:100%;overflow:hidden auto;scrollbar-width:none;outline:none}
+.scroll::-webkit-scrollbar{display:none}
+.story{height:152cqh;position:relative;z-index:2}
+.stage{position:sticky;top:0;height:100cqh;isolation:isolate;--w:min(74cqw,124cqh,1480px);--action:79%;--label:62%;--hero:41.5%;--rise:-9.5cqh}
+.hang{position:absolute;inset:0;pointer-events:none}
+.hang{isolation:isolate;background:radial-gradient(ellipse 57% 40% at 50% 43%,#30343c 0%,#111419 42%,#040507 75%,#000 100%)}
+.air{position:absolute;z-index:1;left:50%;top:var(--hero);width:calc(var(--w) * var(--scale,.8));translate:-50% -50%}
+.craft{position:relative}
+.model{position:absolute;width:112%;height:150%;left:-6%;top:-25%;pointer-events:none;opacity:0}
+.live .model{opacity:1}
+.link-jets{position:absolute;inset:0;width:100%;height:100%}
+.live .link-jets,.live .silver{opacity:0}
+.silver{background-size:100% 100%;width:100%;height:auto;display:block;position:relative;user-select:none}
+.ground{position:absolute;left:0;right:0;top:64%;height:29%;background:radial-gradient(ellipse at center,#42506969,transparent 68%);z-index:-1}
+.mist{position:absolute;left:0;top:14cqh;width:100%;height:154cqh}
+.mist canvas{display:block;width:100%;height:100%}
+.shade{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 66% 24% at 50% 68%,#000b,#0006 56%,transparent)}
+.scroll:not([data-at="0"]) .shade{opacity:1}
+.jets{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gpu+.air .vapor{display:none}
+.cue{position:absolute;z-index:2;inset:auto 0 max(4cqh,env(safe-area-inset-bottom)) 0;display:grid;place-items:center;width:56px;height:48px;margin:auto;color:#b0b0b0}
+.cue svg{width:23px}
+.cue:hover{color:white}
+.name{position:absolute;z-index:2;top:var(--label);left:0;width:100%;translate:0 -50%;text-align:center;overflow:clip;padding:1.2cqh 0}
+.wordmark{white-space:nowrap;line-height:1;text-shadow:0 .025em .14em #0009;transform:translateY(135%);font-size:min(8.42cqw,14.1cqh,168px)}
+.stage .actions{position:absolute;z-index:2;left:50%;top:var(--action);translate:-50% -50%;visibility:hidden}
+.actions{display:flex;gap:.65em;font-size:clamp(14px,min(1.92cqw,3.2cqh),23px);white-space:nowrap}
+.stamp{display:flex;align-items:center;justify-content:center;gap:.65em;height:max(44px,2.98em);padding:0 1.45em;background:rgba(17,18,22,.95);line-height:1;box-shadow:0 .12em .55em #0006;transition:background .15s}
+.stamp svg{width:.94em;height:.94em;flex:none}
+.stamp:hover{background:#414149}
+.primary{color:var(--ink);background:var(--paper)}
+.primary:hover{background:#fff}
+.stamp:active{transform:translateY(2px)}
+.origin{position:absolute;left:0;top:0;height:152cqh;width:1px;pointer-events:none}
+.scroll:not([data-at="0"]) .cue{opacity:0;visibility:hidden;transform:translateY(40%)}
+.scroll[data-at="0"] .stage .actions{opacity:0;transform:translateY(28%)}
+.scroll:not([data-at="0"]) .stage .actions{visibility:visible;opacity:1;transform:translateY(0)}
+.scroll:not([data-at="0"]) .wordmark{transform:translateY(0)}
+@media(prefers-reduced-motion:no-preference){
+ .stage .actions,.cue{transition:opacity .26s,visibility .26s,transform .51s cubic-bezier(.2,.75,.22,1)}
+ .wordmark{transition:transform .23s cubic-bezier(.25,.6,.37,.94)}
+ .scroll:not([data-at="0"]) .wordmark{transition:transform .66s cubic-bezier(.16,.74,.19,1)}
+ .scroll:not([data-at="0"]) .stage .actions{transition-delay:.13s}
+ .shade{transition:opacity .38s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ .scroll:not([data-at="0"]) .air{transform:translateY(var(--rise))}
+ .scroll:not([data-at="0"]) .mist,.scroll:not([data-at="0"]) .link-jets,.vapor{visibility:hidden}
+ .stamp{transition:none}
+}
+@container (aspect-ratio < 1/1){
+ .stage{--w:94cqw;--hero:42%;--rise:-12cqh;--label:clamp(54cqh,36cqh + 24cqw,60cqh);--action:clamp(72cqh,48cqh + 32cqw,80cqh)}
+ .wordmark{font-size:min(17cqw,12cqh);line-height:.93}
+ .wordmark span{display:block}
+ .actions{font-size:clamp(12px,3.68cqw,21px)}
+ .stamp{padding:0 1.05em;gap:.55em;height:max(47px,3.25em)}
+ .shade{background:radial-gradient(ellipse 90% 26% at 50% 60%,#000d,#0008 60%,transparent)}
+ .hang{background:radial-gradient(ellipse 70% 30% at 50% 45%,#22272d,#0b0d10 48%,#000 92%)}
+}
+dialog{background:transparent;border:0;color:#fff8e9;padding:0;width:min(390px,90%);margin:auto}
+dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
+.panel{padding:24px;background:#151619;border:1px solid #fff2;color:#fff8e9;border-radius:3px;font:700 19px 'Inter Tight',sans-serif}
+.panel header,.platforms>*{display:flex;align-items:center;justify-content:space-between}
+.panel header{margin-bottom:16px}
+.panel h2{font-size:28px}
+.panel header button{display:grid;place-items:center;width:40px;height:40px}
+.platforms>*{width:100%;min-height:52px;border-top:1px solid #ffffff24}
+.platforms a:hover{color:#ffb000}
+.platforms svg{width:18px}
+.platforms small{font:500 12px 'JetBrains Mono',monospace;color:#b0b0b0}
+
+.shot{position:relative;margin:0;width:100%;height:min(100cqh,108cqw);overflow:clip}
+.shot:first-child{mask-image:linear-gradient(transparent,#000 9%)}
+.shot picture{display:block;height:100%}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
+.shot figcaption{
+ position:absolute;inset:auto 0 0;padding:2.6em max(5cqw,env(safe-area-inset-right)) min(6cqh,6cqw) 5cqw;
+ background:radial-gradient(ellipse max(65%,460px) 100% at 85% 100%,#030507bf,transparent);
+ text-align:right;text-wrap:balance;color:#f4f3f0;font-size:clamp(13px,1.22cqw,22px);line-height:1.35;
+ text-shadow:0 1px 5px #000a;
+}
+.shot strong{display:block;margin-bottom:.23em;color:var(--paper);font-size:min(1.44em,5.6cqw);line-height:1.1}
+@container (width < 560px){
+ .shot figcaption{background:linear-gradient(transparent,#03050780 42%,#030507b3)}
+}
+.drive{position:relative;height:314cqh}
+.demo{position:sticky;top:0;height:100cqh;overflow:clip;isolation:isolate;background:#000}
+.rig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 45% 40% at 50% 48%,#252629 0%,#08090a 58%,#000 100%)}
+.laptop,.handset{position:absolute;left:50%;top:0;transform-origin:50% 50%;translate:-50% -50%}
+.laptop{width:100%;aspect-ratio:1600/1036;isolation:isolate}
+.lid{position:absolute;inset:-2.52% -1.63% -6.35%;border-radius:3.3% 3.3% .65% .65% / 5% 5% 1.1% 1.1%;overflow:hidden;
+ background:linear-gradient(118deg,#64666a 0%,#bbb 4%,#56575c 10%,#88898b 47%,#747477 78%,#999 94%,#505054 100%)}
+.lid:before,.lid:after{content:'';position:absolute;inset:.32% .21%;border-radius:3.18% 3.18% .5% .5% / 4.8% 4.8% 1% 1%;background:linear-gradient(158deg,#1c1c1e,#070708 35%,#0a0a0b 85%,#131317)}
+.lid:after{inset:.55% .35%;background:linear-gradient(140deg,#08080a,#080808 46%,#101113)}
+.display{position:absolute;inset:0;overflow:hidden;border-radius:1.75% 1.75% 0 0 / 2.75% 2.75% 0 0;background:#111}
+.display video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.display video::-webkit-media-controls{display:none!important}
+.notch{position:absolute;top:-.32%;left:45%;width:10%}
+.chassis{position:absolute;top:105.4%;width:118%;height:6.45%;left:-9%;filter:drop-shadow(0 .48cqh .36cqh #000d)}
+.laptop:after{content:'';position:absolute;inset:107% -21% -26%;background:radial-gradient(closest-side,#ffffff24,#fff0);z-index:-1}
+.handset{width:min(77cqw,55cqh);aspect-ratio:920/446;filter:drop-shadow(0 1.1cqh 1.4cqh #000b)}
+.handset svg{display:block;width:100%;overflow:visible}
+.drive-label,.drive-hint{fill:white;text-anchor:middle;font-family:'Roadster Display',sans-serif;font-weight:700;text-transform:uppercase;font-size:14px}
+.drive-hint{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.9px}
+.finish{position:absolute;inset:auto 0 max(5.5cqh,env(safe-area-inset-bottom)) 0;text-align:center;display:grid;justify-items:center;gap:3cqh}
+.finish h2{font-size:min(6.85cqw,4.64cqh,66px);line-height:1.05;white-space:nowrap}
+.finish .actions{font-size:clamp(14px,min(1.84cqw,2.57cqh),23px)}
+@container (aspect-ratio<1/1){
+ .finish{bottom:max(10cqh,env(safe-area-inset-bottom));gap:3.2cqh}
+ .finish .actions{font-size:clamp(11px,3.65cqw,21px)}
+ .finish h2{font-size:min(6.45cqw,4.55cqh)}
+ .rig{background:radial-gradient(ellipse 72% 34% at 50% 41%,#232529,#08090a 64%,#000)}
+}
+@container (height < 530px) and (aspect-ratio > 1/1){
+ .finish{bottom:3.2cqh;gap:2.8cqh}
+ .finish .actions{font-size:clamp(11px,3.2cqh,14px)}
+ .finish .stamp{height:max(33px,10cqh)}
+}
+@media(prefers-reduced-motion:reduce){
+ .drive{height:100cqh}
+}
+.sequence{position:absolute;top:0;left:0;width:600%;height:600%;max-width:none;pointer-events:none}
+
+.air{view-transition-name:project-roadster-racing}
+.platforms a:focus-visible{outline-offset:0}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-group(project-roadster-racing){animation-duration:.68s;animation-timing-function:cubic-bezier(.36,.01,.14,1)}
+ ::view-transition-old(project-roadster-racing){height:100%;object-fit:cover;object-position:50% 56%;animation-duration:.36s}
+ ::view-transition-new(project-roadster-racing){height:100%;object-fit:contain;animation-duration:.34s}
+ ::view-transition-new(root){animation-duration:.4s;animation-delay:.24s;animation-fill-mode:both}
+}

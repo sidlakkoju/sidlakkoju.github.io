@@ -39,4 +39,11 @@ export const projects = [
 		/** Responsive variants: public/photos-swipe/icon-{64,128,192,288}.{avif,webp,png}. */
 		icon: "/photos-swipe/icon",
 	},
+	{
+		slug: "roadster-racing",
+		href: "/roadster-racing/",
+		title: "Roadster Racing",
+		tagline: "Steer with your iPhone",
+		icon: "/roadster-racing/icon",
+	},
 ];

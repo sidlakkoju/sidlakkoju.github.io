@@ -2,10 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
 		<loc>https://sidlakkoju.github.io/</loc>
-		<lastmod>2026-10-15</lastmod>
+		<lastmod>2026-12-24</lastmod>
 	</url>
 	<url>
 		<loc>https://sidlakkoju.github.io/photos-swipe/</loc>
 		<lastmod>2026-10-15</lastmod>
+	</url>
+	<url>
+		<loc>https://sidlakkoju.github.io/roadster-racing/</loc>
+		<lastmod>2026-12-24</lastmod>
 	</url>
 </urlset>

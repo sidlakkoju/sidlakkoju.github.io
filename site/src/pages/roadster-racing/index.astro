@@ -1,0 +1,283 @@
+---
+import starter from "../../scripts/roadster/start.webp?inline";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RaceActions from "../../components/RaceActions.astro";
+import { siteUrl } from "../../data/site";
+import "../../styles/roadster.css";
+
+const title = "Roadster Racing";
+const url = new URL("/roadster-racing/", siteUrl).href;
+const description = "Race through rain, launch the Roadster into a kickflip and steer with your iPhone. Play on the web or download for Mac, Windows and Linux.";
+const release = "https://github.com/sidlakkoju/phone-racer/releases/download/desktop/Roadster-Racing-";
+const platforms = [
+	["Mac", "macOS"],
+	["Windows", "Windows-x86_64"],
+	["Linux", "Linux-x86_64"],
+];
+---
+<BaseLayout
+	title={title}
+	url={url}
+	description={description}
+	ogImage="/roadster-racing/og.jpg"
+	ogImageAlt="The silver Roadster on the pit straight at sunset"
+	icons={[
+		{ rel: "icon", href: "/roadster-racing/icon-64.png", type: "image/png", sizes: "64x64" },
+		{ rel: "apple-touch-icon", href: "/roadster-racing/icon-192.png" },
+	]}
+	structuredData={{
+		"@context": "https://schema.org",
+		"@type": "VideoGame",
+		name: title,
+		url,
+		description,
+		genre: "Racing",
+		author: { "@id": siteUrl + "#person" },
+		gamePlatform: ["Web browser", ...platforms.map(([label]) => label)],
+		image: new URL("og.jpg", url).href,
+	}}
+>
+	<Fragment slot="head">
+		<link rel="preload" as="font" href="/roadster-racing/assets/RoadsterDisplay.ttf" type="font/ttf" crossorigin />
+		<link rel="preload" as="image" href="/roadster-racing/assets/roadster.webp" fetchpriority="high" />
+		<script is:inline>
+			addEventListener("pageswap", (event) => {
+				if (!event.viewTransition) return;
+				event.viewTransition.ready.catch(() => {});
+				const car = document.querySelector("[data-flight]");
+				const bounds = car.getBoundingClientRect();
+				if (bounds.bottom <= 0 || bounds.top >= innerHeight) car.style.viewTransitionName = "none";
+			});
+			addEventListener("pageshow", () => document.querySelector("[data-flight]").style.removeProperty("view-transition-name"));
+		</script>
+	</Fragment>
+<main class="show" aria-label="Roadster Racing">
+<div class="scroll" data-at="0" tabindex="0" aria-label="Scroll to reveal the game">
+  <div class="story">
+    <div class="origin"></div>
+    <div class="stage">
+      <div class="hang">
+        <div class="mist" aria-hidden="true"><canvas width="900" height="800"></canvas></div>
+        <div class="air" data-flight>
+          <div class="craft">
+            <svg class="jets" viewBox="0 0 1000 333.33" aria-hidden="true" width="1000" height="333">
+              <defs>
+                <radialGradient id="bore">
+                  <stop stop-color="#fff"/><stop offset=".45" stop-color="#dee9f3"/><stop offset="1" stop-color="#99a4b5" stop-opacity=".1"/>
+                </radialGradient>
+                <linearGradient id="steam" x2="0" y2="1">
+                  <stop stop-color="#ebf7ff" stop-opacity=".83"/><stop offset=".58" stop-color="#cedfee" stop-opacity=".39"/><stop offset="1" stop-color="#c6d3e9" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="drift" x="-120%" y="-40%" width="340%" height="205%" color-interpolation-filters="sRGB">
+                  <feTurbulence type="fractalNoise" baseFrequency=".08 .043" numOctaves="3" result="a"/>
+                  <feOffset in="a" result="fall"><animate attributeName="dy" from="-48" to="32" dur=".45s" repeatCount="indefinite"/></feOffset>
+                  <feDisplacementMap in="SourceGraphic" in2="fall" scale="23" xChannelSelector="R" yChannelSelector="G"/>
+                  <feGaussianBlur stdDeviation="3.2"/>
+                </filter>
+                <g id="spray" filter="url(#drift)">
+                  <path d="M-4-4H4Q8 66 26 126H-28Q-7 67-4-4" fill="url(#steam)"/>
+                  <ellipse cy="119" rx="92" ry="9" opacity=".32" fill="url(#bore)"/>
+                  <path fill="url(#steam)" d="M-11-38Q-12-19-18 2H17Q10-19 11-38">
+                    <animateTransform attributeName="transform" type="translate" values="0 42;0 126" dur=".28s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0;.35;0" dur=".28s" repeatCount="indefinite"/>
+                  </path>
+                </g>
+              </defs>
+              <g class="vapor"><use href="#spray" x="81.203" y="249.901"/><use href="#spray" x="677.18" y="257.127"/></g>
+            </svg>
+            <img class="silver" style={{backgroundImage: `url(${starter})`}} src="/roadster-racing/assets/roadster.webp" alt="A silver Roadster hovering in the dark" fetchpriority="high" width="4800" height="1600" draggable="false">
+            <svg viewBox="0 0 1000 333.33" class="link-jets" aria-hidden="true">
+              <defs>
+                <linearGradient id="throat">
+                  <stop stop-color="#a1c7ff" stop-opacity="0"/><stop offset=".5" stop-color="#ecf9ff"/><stop offset="1" stop-color="#a1c7ff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#throat)" d="M74 250h14l4 19H70Z"/>
+              <path fill="url(#throat)" d="M670 257h14l2 12H668Z"/>
+            </svg>
+            <canvas class="model" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="ground"></div>
+        <div class="shade"></div>
+      </div>
+      <button class="cue" aria-label="Reveal Roadster Racing">
+        <svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2 14 13 26 2"/></svg>
+      </button>
+      <div class="name"><h1 class="wordmark"><span>Roadster</span> <span>Racing</span></h1></div>
+      <RaceActions />
+    </div>
+  </div>
+  <div class="gallery">
+    <figure class="shot">
+      <picture>
+        <source media="(max-aspect-ratio: 3/2)" srcset="/roadster-racing/assets/velocity-square.webp">
+        <img loading="lazy" decoding="async" src="/roadster-racing/assets/velocity.webp" width="3200" height="1800" alt="A silver Roadster at speed on the pit straight, its rear wing raised in the evening sun.">
+      </picture>
+      <figcaption>
+        <strong>Hardware ray tracing</strong>
+        Nvidia RTX and Apple Silicon
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <picture>
+        <source media="(max-aspect-ratio: 3/2)" srcset="/roadster-racing/assets/pour-square.webp">
+        <img loading="lazy" decoding="async" src="/roadster-racing/assets/pour.webp" width="3200" height="1800" alt="Three Porsche 911 GT3 RSs race through spray on a wet, tree-lined bend.">
+      </picture>
+      <figcaption>
+        <strong>AI drivers predict your line</strong>
+        Receding-horizon spatio-temporal motion planning
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <picture>
+        <source media="(max-aspect-ratio: 3/2)" srcset="/roadster-racing/assets/roll-square.webp">
+        <img loading="lazy" decoding="async" src="/roadster-racing/assets/roll.webp" width="3200" height="1800" alt="A Roadster halfway through a kickflip over the floodlit track, twin jets of vapor trailing behind.">
+      </picture>
+      <figcaption>
+        <strong>Ten cold-gas thrusters</strong>
+        PD attitude control with constrained thrust allocation
+      </figcaption>
+    </figure>
+  </div>
+  <section class="drive" aria-labelledby="steer">
+    <div class="demo">
+      <div class="rig" role="img" aria-label="A chase view pulls back to reveal a MacBook Pro. An iPhone tilts left as the Roadster rounds the hairpin, then levels out as the car accelerates.">
+        <div class="laptop">
+          <div class="lid"></div>
+          <div class="display">
+            <video muted playsinline preload="none" poster="/roadster-racing/assets/chase.webp" data-apex="/roadster-racing/assets/apex.webp" data-src="/roadster-racing/assets/chase.mp4" aria-hidden="true"></video>
+          </div>
+          <svg class="notch" viewBox="0 0 170 34" aria-hidden="true">
+            <path fill="#080809" d="M0 0h170v2q-6 0-6 6v11q0 15-15 15H21Q6 34 6 19V8q0-6-6-6Z"/>
+            <circle cx="85" cy="15" r="8" fill="#030406" stroke="#171719"/>
+            <circle cx="85" cy="15" r="4.5" fill="#0b0e17"/><circle cx="84" cy="14" r="2.1" fill="#1e2240"/>
+          </svg>
+          <svg class="chassis" viewBox="0 0 1400 66" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="edge">
+                <stop stop-color="#303033"/><stop offset=".006" stop-color="#d0d1d2"/><stop offset=".018" stop-color="#67676a"/>
+                <stop offset=".045" stop-color="#38383b"/><stop offset=".24" stop-color="#616167"/><stop offset=".45" stop-color="#636366"/>
+                <stop offset=".7" stop-color="#5d5d60"/><stop offset=".96" stop-color="#88898b"/><stop offset=".986" stop-color="#727276"/>
+                <stop offset=".996" stop-color="#d6d6d7"/><stop offset="1" stop-color="#24252a"/>
+              </linearGradient>
+              <linearGradient id="base-tone" x2="0" y2="1">
+                <stop stop-color="#000" stop-opacity="0"/><stop offset=".52" stop-color="#000" stop-opacity=".03"/>
+                <stop offset=".78" stop-color="#111" stop-opacity=".47"/><stop offset=".93" stop-color="#08080a" stop-opacity=".78"/>
+                <stop offset="1" stop-color="#19191a" stop-opacity=".95"/>
+              </linearGradient>
+              <linearGradient id="latch">
+                <stop stop-color="#161619"/><stop offset=".025" stop-color="#49494b"/><stop offset=".075" stop-color="#a0a0a3"/>
+                <stop offset=".915" stop-color="#9a9a9d"/><stop offset=".975" stop-color="#57575b"/><stop offset="1" stop-color="#141418"/>
+              </linearGradient>
+              <path id="base" d="M2 7H1398V25C1398 48 1380 55 1353 55H47C19 55 2 48 2 25Z"/>
+            </defs>
+            <path d="M91 53h120l-8 7q-4 3-10 3h-82q-10 0-20-10m1098 0h120l-8 7q-4 3-10 3h-82q-10 0-20-10" fill="#19191a"/>
+            <path d="M2 7 98 2H1302L1398 7" fill="#38383a"/>
+            <use href="#base" fill="url(#edge)"/><use href="#base" fill="url(#base-tone)"/>
+            <path d="M6 7H1394" stroke="#babbbf" stroke-width="1.5"/>
+            <path d="M571 7H829Q828 21 811 21H589Q572 21 571 7Z" fill="url(#latch)" stroke="#202025" stroke-width=".85"/>
+          </svg>
+        </div>
+        <div class="handset">
+          <svg viewBox="-23 -22 920 446" aria-hidden="true">
+            <defs>
+              <linearGradient id="rim" x2=".21" y2="1">
+                <stop stop-color="#424347"/><stop offset=".06" stop-color="#edeceb"/><stop offset=".18" stop-color="#414147"/>
+                <stop offset=".38" stop-color="#858489"/><stop offset=".63" stop-color="#434349"/>
+                <stop offset=".86" stop-color="#b3b3b5"/><stop offset=".95" stop-color="#363639"/><stop offset="1" stop-color="#919195"/>
+              </linearGradient>
+              <linearGradient id="accelerate" x2="0" y2="1"><stop stop-color="#ffd56b"/><stop offset="1" stop-color="#ffb000"/></linearGradient>
+              <linearGradient id="stop" x2="0" y2="1"><stop stop-color="#ff6a5c"/><stop offset="1" stop-color="#d9281d"/></linearGradient>
+              <linearGradient id="glass" x2=".9" y2=".45">
+                <stop stop-color="#dae6ff" stop-opacity=".09"/><stop offset=".58" stop-color="white" stop-opacity="0"/>
+                <stop offset="1" stop-color="#f4e4da" stop-opacity=".014"/>
+              </linearGradient>
+              <radialGradient id="screen" cy=".29" r=".84"><stop stop-color="#1d1d1d"/><stop offset="1" stop-color="#111"/></radialGradient>
+              <clipPath id="brake-well"><rect x="42" y="96" width="169" height="292" rx="30"/></clipPath>
+              <clipPath id="throttle-well"><rect x="663" y="96" width="169" height="292" rx="30"/></clipPath>
+            </defs>
+            <g fill="#89898d">
+              <rect x="132" y="-21" width="36" height="8" rx="3"/><rect x="204" y="-21" width="69" height="8" rx="3"/>
+              <rect x="289" y="-21" width="69" height="8" rx="3"/><rect x="251" y="413" width="113" height="10" rx="3"/>
+            </g>
+            <rect x="-19" y="-18" width="912" height="438" rx="81" fill="url(#rim)" stroke="#cececf"/>
+            <rect x="-13" y="-13" width="900" height="428" rx="76" fill="#050507" stroke="#161618" stroke-width="2"/>
+            <rect width="874" height="402" rx="64" fill="url(#screen)"/>
+            <rect x="10" y="143" width="30" height="116" rx="15" fill="#010102"/>
+            <circle cx="25" cy="240" r="9" fill="#0b0b0e"/><circle cx="25" cy="240" r="5.4" fill="#111421"/><circle cx="23" cy="238" r="2" fill="#252c4c"/>
+            <g fill="#242424">
+              <rect x="42" y="14" width="169" height="70" rx="12"/>
+              <rect x="225" y="14" width="96" height="104" rx="11"/>
+              <rect x="553" y="14" width="96" height="104" rx="11"/>
+              <rect x="663" y="14" width="169" height="70" rx="12"/>
+              <rect x="225" y="130" width="254" height="62" rx="11"/>
+              <rect x="489" y="130" width="160" height="62" rx="11"/>
+              <rect x="225" y="244" width="164" height="53" rx="11"/>
+              <rect x="225" y="312" width="164" height="76" rx="11" fill="#fff8e9"/>
+              <rect x="556" y="202" width="93" height="30" rx="15"/>
+            </g>
+            <g fill="#1d1d1d">
+              <rect x="42" y="96" width="169" height="292" rx="30"/><rect x="663" y="96" width="169" height="292" rx="30"/>
+            </g>
+            <g clip-path="url(#brake-well)"><rect class="brake-bar" x="42" y="388" width="169" height="292" fill="url(#stop)"/></g>
+            <g clip-path="url(#throttle-well)"><rect class="gas-bar" x="663" y="388" width="169" height="292" fill="url(#accelerate)"/></g>
+            <g fill="white">
+              <path d="M261 38h8v25h-8Zm15 0h8v25h-8ZM601 36v27l-18-13.5ZM619 36v27l-18-13.5Z"/>
+              <path d="M376 49A66 36 0 0 1 498 49" fill="none" stroke="#68686a" stroke-width="4" stroke-linecap="round" stroke-dasharray=".05 10"/>
+              <path d="M436 12h2v10h-2Z"/>
+              <circle class="angle-dot" cx="437" cy="20" r="7.75" fill="#ffb000"/>
+              <circle cx="232" cy="217" r="4.5" fill="#39d98a"/>
+            </g>
+            <g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M80 56v-5q0-10-12-10H58m7-7-7 7 7 7M250 155h5l4-5h7l4 5h5v16h-25Z"/>
+              <circle cx="262.5" cy="163" r="4.5"/>
+              <path d="M508 158a9 9 0 1 1 0 7m0-14v7h7M263 265l5 6-5 6m7-12 5 6-5 6"/>
+              <path stroke="#111" d="M267 351l6-5 6 5m-12 6 6-5 6 5"/>
+            </g>
+            <g class="drive-label">
+              <text x="142" y="47">Look back</text><text x="273" y="87">Pause</text>
+              <text x="601" y="82">Rewind</text><text x="747" y="47">Look around</text>
+              <text x="313" y="159">View</text><text x="583" y="166">Reset view</text>
+              <text x="320" y="277" font-size="16">Boost</text><text x="319" y="357" font-size="19" fill="#101114">Fly</text>
+              <text class="angle-value" x="437" y="94" font-size="36">0.0°</text>
+              <text class="brake-value" x="126" y="150" font-size="40">0%</text>
+              <text class="gas-value" x="747" y="150" font-size="40">0%</text>
+            </g>
+            <g class="drive-hint">
+              <text x="141" y="64">Hold</text><text x="601" y="98">Hold</text><text x="747" y="64">Drag to look</text>
+              <text x="437" y="113" fill="#999">Tilt</text><text x="315" y="174" fill="#ffb000">Chase</text>
+              <text x="280" y="221">Connected</text><text x="603" y="221">••• More</text>
+              <text x="126" y="370" letter-spacing="2" font-size="12">Brake</text>
+              <text class="gas-label" x="747" y="370" letter-spacing="2" font-size="12">Throttle</text>
+            </g>
+            <rect width="874" height="402" rx="64" fill="url(#glass)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="finish">
+        <h2 id="steer">Steer with your iPhone.</h2>
+        <RaceActions />
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<dialog aria-labelledby="get-title">
+  <div class="panel">
+    <header><h2 id="get-title">Download</h2><form method="dialog"><button aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M3 3 17 17M17 3 3 17"/></svg></button></form></header>
+    <div class="platforms">
+      {platforms.map(([label, file]) => (
+        <a href={release + file + ".zip"} download>
+          {label}
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>
+        </a>
+      ))}
+      <div>App Store <small>Coming soon</small></div>
+    </div>
+  </div>
+</dialog>
+<script>
+  import "../../scripts/roadster/landing.js";
+</script>
+</BaseLayout>
