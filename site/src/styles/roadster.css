@@ -83,7 +83,9 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
 .panel header button{display:grid;place-items:center;width:40px;height:40px}
 .platforms>*{width:100%;min-height:52px;border-top:1px solid #ffffff24}
 .platforms a:hover{color:#ffb000}
-.platforms svg{width:18px}
+.platforms a{gap:10px}
+.platforms a small{margin-left:auto;text-align:right;text-transform:none;text-wrap:balance}
+.platforms svg{width:18px;flex-shrink:0}
 .platforms small{font:500 12px 'JetBrains Mono',monospace;color:#b0b0b0}
 
 .shot{position:relative;margin:0;width:100%;height:min(100cqh,108cqw);overflow:clip}

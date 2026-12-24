@@ -10,9 +10,9 @@ const url = new URL("/roadster-racing/", siteUrl).href;
 const description = "Race through rain, launch the Roadster into a kickflip and steer with your iPhone. Play on the web or download for Mac, Windows and Linux.";
 const release = "https://github.com/sidlakkoju/phone-racer/releases/download/desktop/Roadster-Racing-";
 const platforms = [
-	["Mac", "macOS"],
-	["Windows", "Windows-x86_64"],
-	["Linux", "Linux-x86_64"],
+	["Mac", "macOS", "macOS 14+ · Not notarized"],
+	["Windows", "Windows-x86_64", "x86-64"],
+	["Linux", "Linux-x86_64", "x86-64"],
 ];
 ---
 <BaseLayout
@@ -267,9 +267,10 @@ const platforms = [
   <div class="panel">
     <header><h2 id="get-title">Download</h2><form method="dialog"><button aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M3 3 17 17M17 3 3 17"/></svg></button></form></header>
     <div class="platforms">
-      {platforms.map(([label, file]) => (
+      {platforms.map(([label, file, detail]) => (
         <a href={release + file + ".zip"} download>
           {label}
+          <small>{detail}</small>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>
         </a>
       ))}
