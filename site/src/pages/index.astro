@@ -86,6 +86,7 @@ const structuredData = {
 				const name = (e) => {
 					if (e.type === "pageswap") shelfY = window.scrollY;
 					if (!e.viewTransition) return;
+					if (e.type === "pageswap") e.viewTransition.ready.catch(() => {});
 					if (e.type === "pagereveal" && shelfY > 0 && window.scrollY === 0) {
 						window.scrollTo({ top: shelfY, behavior: "instant" });
 					}
@@ -1868,6 +1869,23 @@ const structuredData = {
 				.shelf-content {
 					padding-left: max(20px, var(--lg-safe-left));
 					padding-right: max(20px, var(--lg-safe-right));
+				}
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				::view-transition-old(project-roadster-racing),
+				::view-transition-new(project-roadster-racing) {
+					height: 100%;
+					animation-delay: 0.34s;
+					animation-duration: 0.12s;
+					animation-fill-mode: both;
+				}
+				::view-transition-old(project-roadster-racing) {
+					object-fit: contain;
+				}
+				::view-transition-new(project-roadster-racing) {
+					object-fit: cover;
+					object-position: 50% 56%;
 				}
 			}
 

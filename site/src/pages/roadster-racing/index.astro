@@ -43,6 +43,7 @@ const platforms = [
 		<script is:inline>
 			addEventListener("pageswap", (event) => {
 				if (!event.viewTransition) return;
+				event.viewTransition.ready.catch(() => {});
 				const car = document.querySelector("[data-flight]");
 				const bounds = car.getBoundingClientRect();
 				if (bounds.bottom <= 0 || bounds.top >= innerHeight) car.style.viewTransitionName = "none";
