@@ -82,8 +82,13 @@ const structuredData = {
 		     only while it's on screen; otherwise the pages just crossfade. -->
 		<script is:inline>
 			(() => {
+				let shelfY = 0;
 				const name = (e) => {
+					if (e.type === "pageswap") shelfY = window.scrollY;
 					if (!e.viewTransition) return;
+					if (e.type === "pagereveal" && shelfY > 0 && window.scrollY === 0) {
+						window.scrollTo({ top: shelfY, behavior: "instant" });
+					}
 					for (const el of document.querySelectorAll("[data-vt]")) {
 						const r = el.getBoundingClientRect();
 						el.style.viewTransitionName = r.bottom > 0 && r.top < innerHeight ? el.dataset.vt : "none";
