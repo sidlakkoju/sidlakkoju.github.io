@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#111111" />
+		<title>Roadster Racing</title>
+		<link rel="canonical" href="https://sidlakkoju.github.io/roadster-racing/" />
+		<script is:inline>
+			const landing = location.pathname === "/phone-racer/" && !location.search && !location.hash
+				&& window === window.top && !navigator.standalone && matchMedia("(display-mode: browser)").matches;
+			const destination = landing ? "/roadster-racing/" : "/roadster-racing/play/";
+			location.replace(destination + location.search + location.hash);
+		</script>
+		<noscript><meta http-equiv="refresh" content="0;url=/roadster-racing/" /></noscript>
+	</head>
+	<body style="background:#111;color:white">
+		<a style="color:inherit" href="/roadster-racing/">Roadster Racing</a>
+	</body>
+</html>
