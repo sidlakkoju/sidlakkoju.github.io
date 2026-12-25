@@ -149,3 +149,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
  ::view-transition-new(project-roadster-racing){height:100%;object-fit:contain;animation-duration:.34s}
  ::view-transition-new(root){animation-duration:.4s;animation-delay:.24s;animation-fill-mode:both}
 }
+.manual{border-top:1px solid #ffffff24;padding-top:14px;font:500 13px 'JetBrains Mono',monospace}
+.manual summary{cursor:pointer;color:#ccc}
+.manual a{display:inline-block;margin:14px 18px 0 0;text-decoration:underline}
+.manual a:hover,.manual summary:hover{color:#ffb000}
