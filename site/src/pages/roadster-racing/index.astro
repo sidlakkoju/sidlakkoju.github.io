@@ -268,7 +268,7 @@ const platforms = [
     <header><h2 id="get-title">Download</h2><form method="dialog"><button aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M3 3 17 17M17 3 3 17"/></svg></button></form></header>
     <div class="platforms">
       {platforms.map(([label, file, detail]) => (
-        <a href={release + file + ".zip"} download>
+        <a data-platform={file} href={release + file + ".zip"} download>
           {label}
           <small>{detail}</small>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>
@@ -276,6 +276,10 @@ const platforms = [
       ))}
       <div>App Store <small>Coming soon</small></div>
     </div>
+    <details class="manual" hidden>
+      <summary>Manual ZIP downloads</summary>
+      {platforms.map(([label, file]) => <a href={release + file + ".zip"} download>{label}</a>)}
+    </details>
   </div>
 </dialog>
 <script>

@@ -66,6 +66,13 @@ document.addEventListener('keydown',e=>{
     jump(e.key==='Home'?0:e.key==='End'?end:Math.max(0,Math.min(end,+spot.dataset.at+dir)))
   }
 })
-document.querySelectorAll('.download').forEach(b=>b.onclick=()=>{picker.showModal()})
+let checked = false
+document.querySelectorAll('.download').forEach(b=>b.onclick=()=>{
+  picker.showModal()
+  if(!checked){
+    checked = true
+    import('./installers.js').then(({offerInstallers})=>offerInstallers(picker)).catch(()=>{})
+  }
+})
 picker.onclick=e=>{if(e.target===picker)picker.close()}
 startExhaust(scene, createCar(scene))
