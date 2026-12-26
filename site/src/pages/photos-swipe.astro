@@ -61,11 +61,6 @@ const structuredData = {
 	bodyClass="ps"
 >
 	<div class="ps-page">
-		<div class="ps-bg" aria-hidden="true">
-			<span class="wash wash--blue"></span>
-			<span class="wash wash--cyan"></span>
-		</div>
-
 		<header class="ps-nav">
 			<a class="lg-chip" href="/" data-glass="clear" data-back>
 				<Icon name="arrow-left" size={16} />
@@ -180,63 +175,6 @@ const structuredData = {
 		position: relative;
 		overflow-x: clip;
 		min-height: 100vh;
-	}
-
-	.ps-bg {
-		position: absolute;
-		inset: 0;
-		z-index: 0;
-		overflow: hidden;
-		pointer-events: none;
-	}
-	/* The washes used to be gradients under filter: blur(60px), which Safari
-	   re-blurs whenever it repaints a tile (scrolling, every new tile). These
-	   are the same washes with the blur baked in: the box grows by 3 sigma
-	   (180px) per side and the stops sample the blurred profile. */
-	.wash {
-		position: absolute;
-	}
-	.wash--blue {
-		left: calc(50% - 140px);
-		top: -440px;
-		width: 1260px;
-		height: 1260px;
-		background: radial-gradient(
-			closest-side,
-			rgba(31, 47, 209, 0.7) 0%,
-			rgba(31, 47, 209, 0.67) 8%,
-			rgba(31, 47, 209, 0.6) 17%,
-			rgba(31, 47, 209, 0.51) 25%,
-			rgba(31, 47, 209, 0.41) 33%,
-			rgba(31, 47, 209, 0.316) 42%,
-			rgba(31, 47, 209, 0.225) 50%,
-			rgba(31, 47, 209, 0.14) 58%,
-			rgba(31, 47, 209, 0.066) 67%,
-			rgba(31, 47, 209, 0.022) 75%,
-			rgba(31, 47, 209, 0.004) 83%,
-			rgba(31, 47, 209, 0) 92%
-		);
-	}
-	.wash--cyan {
-		left: calc(50% - 1220px);
-		top: 1120px;
-		width: 1160px;
-		height: 1060px;
-		background: radial-gradient(
-			closest-side,
-			rgba(40, 150, 170, 0.336) 0%,
-			rgba(40, 150, 170, 0.324) 8%,
-			rgba(40, 150, 170, 0.292) 17%,
-			rgba(40, 150, 170, 0.249) 25%,
-			rgba(40, 150, 170, 0.201) 33%,
-			rgba(40, 150, 170, 0.152) 42%,
-			rgba(40, 150, 170, 0.103) 50%,
-			rgba(40, 150, 170, 0.059) 58%,
-			rgba(40, 150, 170, 0.027) 67%,
-			rgba(40, 150, 170, 0.008) 75%,
-			rgba(40, 150, 170, 0.002) 83%,
-			rgba(40, 150, 170, 0) 92%
-		);
 	}
 
 	/* ---- Layout ---- */
@@ -448,55 +386,10 @@ const structuredData = {
 		.ps-footer {
 			padding-top: 56px;
 		}
-		/* Backdrop blur over these smooth washes is invisible but costs a
-		   live blur layer per control in iOS Safari; plain glass fill. (Where
-		   SVG refraction runs, [data-glass-active] draws its own layer.) */
 		.ps-page :global(.lg-glass-clear),
 		.ps-page :global([data-glass]:not([data-glass-active])) {
 			-webkit-backdrop-filter: none;
 			backdrop-filter: none;
-		}
-		.wash--blue {
-			left: -120px;
-			top: -380px;
-			width: 880px;
-			height: 880px;
-			background: radial-gradient(
-				closest-side,
-				rgba(31, 47, 209, 0.59) 0%,
-				rgba(31, 47, 209, 0.566) 8%,
-				rgba(31, 47, 209, 0.503) 17%,
-				rgba(31, 47, 209, 0.409) 25%,
-				rgba(31, 47, 209, 0.311) 33%,
-				rgba(31, 47, 209, 0.214) 42%,
-				rgba(31, 47, 209, 0.126) 50%,
-				rgba(31, 47, 209, 0.064) 58%,
-				rgba(31, 47, 209, 0.027) 67%,
-				rgba(31, 47, 209, 0.008) 75%,
-				rgba(31, 47, 209, 0.002) 83%,
-				rgba(31, 47, 209, 0) 92%
-			);
-		}
-		.wash--cyan {
-			left: -400px;
-			top: 1520px;
-			width: 860px;
-			height: 860px;
-			background: radial-gradient(
-				closest-side,
-				rgba(40, 150, 170, 0.295) 0%,
-				rgba(40, 150, 170, 0.284) 8%,
-				rgba(40, 150, 170, 0.254) 17%,
-				rgba(40, 150, 170, 0.21) 25%,
-				rgba(40, 150, 170, 0.16) 33%,
-				rgba(40, 150, 170, 0.11) 42%,
-				rgba(40, 150, 170, 0.065) 50%,
-				rgba(40, 150, 170, 0.033) 58%,
-				rgba(40, 150, 170, 0.013) 67%,
-				rgba(40, 150, 170, 0.004) 75%,
-				rgba(40, 150, 170, 0.001) 83%,
-				rgba(40, 150, 170, 0) 92%
-			);
 		}
 	}
 	@media (max-width: 380px) {
