@@ -2,7 +2,8 @@
 import starter from "../../scripts/roadster/start.webp?inline";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import RaceActions from "../../components/RaceActions.astro";
-import { siteUrl } from "../../data/site";
+import Icon from "../../components/Icon.astro";
+import { name, siteUrl } from "../../data/site";
 import "../../styles/roadster.css";
 
 const title = "Roadster Racing";
@@ -55,6 +56,7 @@ const platforms = [
 <div class="scroll" data-at="0" tabindex="0" aria-label="Scroll to reveal the game">
   <div class="story">
     <div class="origin"></div>
+    <a class="lg-chip home" href="/" data-back><Icon name="arrow-left" size={16} />{name}</a>
     <div class="stage">
       <div class="hang">
         <div class="mist" aria-hidden="true"><canvas width="900" height="800"></canvas></div>
@@ -283,6 +285,8 @@ const platforms = [
   </div>
 </dialog>
 <script>
+  import { initBackLinks } from "../../scripts/back-links";
   import "../../scripts/roadster/landing.js";
+  initBackLinks();
 </script>
 </BaseLayout>
