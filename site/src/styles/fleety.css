@@ -563,6 +563,17 @@ button.ch-rows:active {
 	border-top: 1px solid rgba(255, 255, 255, 0.1);
 	font-size: 15px;
 }
+.fl-dialog .fl-dialog__many {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 12px;
+	padding: 14px 0 16px;
+}
+.fl-files {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
 .fl-dialog b,
 .fl-dialog small {
 	display: block;
