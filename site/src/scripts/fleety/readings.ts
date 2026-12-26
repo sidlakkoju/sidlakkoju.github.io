@@ -24,7 +24,7 @@ const three = (v: number) => v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0);
 const rate = (kib: number) => (kib >= 1000 ? `${three(kib / 1024)} MiB/s` : `${three(kib)} KiB/s`);
 
 export function cpuAt(kind: Kind, t: number) {
-	const base = kind === "desktop" ? 12 + 55 * wave(t, 70) ** 2 : 10 + 40 * wave(t, 50) ** 2;
+	const base = kind === "desktop" ? 12 + 55 * wave(t, 70) ** 2 : 58 + 37 * wave(t, 50);
 	return base + 4 * noise(t + (kind === "desktop" ? 0 : 500)) - 2;
 }
 
@@ -32,11 +32,11 @@ export function readingAt(kind: Kind, t: number): Reading {
 	const cpu = cpuAt(kind, t);
 	const desktop = kind === "desktop";
 	const total = desktop ? 64 : 16;
-	const used = desktop ? 21 + 7 * wave(t, 90) : 9.6 + 0.8 * wave(t, 35);
+	const used = desktop ? 21 + 7 * wave(t, 90) : 13.5 + 0.5 * wave(t, 35);
 	return {
 		cpu: Math.round(cpu),
 		mem: Math.round((used / total) * 100),
-		load: (desktop ? 4 + 6 * wave(t, 70) : 3 + 2 * wave(t, 60)).toFixed(2),
+		load: three(desktop ? 4 + 5.9 * wave(t, 70) : 28 + 6 * wave(t, 60)),
 		free: three(total - used),
 		down: rate(desktop ? 9 + 43000 * wave(t, 26) ** 3 : 2 + 4100 * wave(t, 22) ** 3),
 		up: rate(desktop ? 4 + 6100 * wave(t, 17, 2) ** 3 : 1 + 900 * wave(t, 15) ** 3),
