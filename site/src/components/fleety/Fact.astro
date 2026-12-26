@@ -1,0 +1,143 @@
+---
+import Panel from "./Panel.astro";
+import type { FactArt } from "../../data/fleety";
+
+interface Props {
+	title: string;
+	text: string;
+	color: string;
+	art: FactArt;
+}
+const { title, text, color, art } = Astro.props;
+const live = [3, 5, 4, 7, 6, 8, 5, 7];
+const history = [4, 6, 3, 7, 5, 8, 6];
+---
+
+<Panel title={title} color={color} class="fact">
+	<svg viewBox="0 0 200 110" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		{
+			art === "direct" && (
+				<>
+					<path class="f-line" d="M12 34h52v36H12zM30 82h16M38 70v12" />
+					<rect class="f-line" x="154" y="22" width="34" height="62" rx="7" />
+					<path d="M76 53h66" stroke="var(--fl-unlit)" />
+					<g class="f-lit" stroke="none">
+						{[0, 1, 2].map((i) => <rect class="f-packet" style={`--n: ${i}`} x="74" y="49" width="8" height="8" rx="2" />)}
+					</g>
+					<path d="M22 60v-7M30 60V46M38 60V50M46 60V43M54 60v-9" stroke="var(--c)" />
+					<path d="M163 70v-7M171 70V56M179 70V50" stroke="var(--c)" />
+				</>
+			)
+		}
+		{
+			art === "read" && (
+				<>
+					<path class="f-line" d="M12 34h52v36H12zM30 82h16M38 70v12" />
+					<rect class="f-line" x="154" y="22" width="34" height="62" rx="7" />
+					<path d="M78 40h54m-8-8 8 8-8 8" stroke="var(--fl-good)" />
+					<path d="M142 70h-26" stroke="#fa6161" />
+					<path d="M96 62l16 16M112 62 96 78" stroke="#fa6161" />
+					<path d="M24 52q14-14 28 0-14 14-28 0Z" stroke="var(--c)" />
+					<circle cx="38" cy="52" r="3" fill="var(--c)" stroke="none" />
+				</>
+			)
+		}
+		{
+			art === "idle" && (
+				<>
+					<rect class="f-line" x="34" y="6" width="26" height="42" rx="6" />
+					<circle cx="47" cy="27" r="5" fill="var(--c)" stroke="none" />
+					<rect class="f-dim" x="140" y="6" width="26" height="42" rx="6" />
+					<path class="f-dim" d="M148 32l10-10" />
+					<path d="M100 8v92" stroke="var(--fl-unlit)" stroke-dasharray="3 6" />
+					<g stroke="none" fill="var(--c)">
+						{live.map((n, i) => Array.from({ length: Math.ceil(n / 2) + 1 }, (_, k) => <rect class={k > 0 ? "f-beat" : undefined} style={`--n: ${i + k}`} x={14 + i * 10} y={94 - k * 9} width="7" height="6" rx="1.5" />))}
+					</g>
+					<g stroke="none" fill="rgba(255,255,255,.22)">
+						{live.map((_, i) => <rect x={110 + i * 10} y="94" width="7" height="6" rx="1.5" />)}
+					</g>
+				</>
+			)
+		}
+		{
+			art === "local" && (
+				<>
+					<path class="f-line" d="M34 8h132v74H34zM84 102h32M100 82v20" />
+					<path d="M72 20h42l14 14v38H72z" stroke="var(--c)" />
+					<path d="M114 20v14h14" stroke="var(--c)" />
+					<g stroke="none" fill="var(--c)">
+						{history.map((n, i) => <rect x={79 + i * 6.2} y={66 - n * 3} width="4" height={n * 3} rx="1" />)}
+					</g>
+				</>
+			)
+		}
+	</svg>
+	<p>{text}</p>
+</Panel>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		max-height: 190px;
+		margin: 6px 0 14px;
+	}
+	.f-line {
+		stroke: var(--fl-dim);
+	}
+	.f-dim {
+		stroke: rgba(255, 255, 255, 0.25);
+	}
+	.f-lit {
+		fill: var(--c);
+	}
+	p {
+		font: 17px/24px var(--lg-font-text);
+		text-align: center;
+		text-wrap: balance;
+	}
+	.f-packet {
+		transform: translateX(calc(var(--n) * 26px));
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.f-packet {
+			animation: packet 2.4s linear calc(var(--n) * -0.8s) infinite;
+			animation-play-state: var(--play, paused);
+		}
+		.f-beat {
+			animation: beat 1.6s ease-in-out calc(var(--n) * -0.23s) infinite alternate;
+			animation-play-state: var(--play, paused);
+		}
+	}
+	@keyframes packet {
+		0% {
+			opacity: 0;
+			transform: none;
+		}
+		15%,
+		85% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translateX(62px);
+		}
+	}
+	@keyframes beat {
+		from {
+			opacity: 0.25;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@media (max-width: 699px) {
+		svg {
+			margin: 2px 0 8px;
+		}
+		p {
+			font-size: 14px;
+			line-height: 19px;
+		}
+	}
+</style>

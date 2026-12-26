@@ -1,0 +1,325 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
+import Panel from "../components/fleety/Panel.astro";
+import Meter from "../components/fleety/Meter.astro";
+import DeviceCard from "../components/fleety/DeviceCard.astro";
+import EnergyPanel from "../components/fleety/EnergyPanel.astro";
+import Chart from "../components/fleety/Chart.astro";
+import Ranges from "../components/fleety/Ranges.astro";
+import Fact from "../components/fleety/Fact.astro";
+import "../styles/fleety.css";
+import { name, siteUrl, socialIcons } from "../data/site";
+import { betaOpen, desktops, downloads, facts, intro, links, phones, plans, steps } from "../data/fleety";
+import { ramp } from "../scripts/fleety/ramp";
+
+const url = new URL("/fleety/", siteUrl).href;
+const title = "Fleety: live stats for your computers on iPhone, Mac and Linux";
+const description =
+	"Fleety shows what your computers are doing, live: CPU, memory, disks, network, GPU, temperatures, processes, energy use and its cost. Open source.";
+const ogImage = "/fleety/og.png";
+const github = socialIcons.find((s) => s.key === "github")!;
+
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "SoftwareApplication",
+			"@id": `${url}#app`,
+			name: intro.title,
+			description,
+			url,
+			image: new URL("/fleety/icon.png", siteUrl).href,
+			applicationCategory: "UtilitiesApplication",
+			operatingSystem: "iOS 18, macOS 15, Linux",
+			offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+			author: { "@id": `${siteUrl}#person` },
+			license: "https://opensource.org/license/mit",
+			sameAs: links.github,
+		},
+		{
+			"@type": "WebPage",
+			"@id": `${url}#webpage`,
+			url,
+			name: title,
+			description,
+			inLanguage: "en",
+			isPartOf: { "@id": `${siteUrl}#website` },
+			about: { "@id": `${url}#app` },
+			primaryImageOfPage: { "@type": "ImageObject", url: new URL(ogImage, siteUrl).href, width: 1200, height: 630 },
+		},
+		{ "@type": "Person", "@id": `${siteUrl}#person`, name, url: siteUrl },
+	],
+};
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	url={url}
+	ogImage={ogImage}
+	ogImageAlt="Fleety app icon beside live CPU, memory and power readings"
+	structuredData={structuredData}
+	icons={[
+		{ rel: "icon", href: "/fleety/icon-64.png", type: "image/png", sizes: "64x64" },
+		{ rel: "icon", href: "/fleety/icon-192.png", type: "image/png", sizes: "192x192" },
+		{ rel: "apple-touch-icon", href: "/fleety/apple-touch-icon.png" },
+	]}
+	bodyClass="fl"
+>
+	<header class="fl-wrap fl-nav">
+		<a class="lg-chip fl-back" href="/" data-back>
+			<Icon name="arrow-left" size={16} />
+			{name}
+		</a>
+	</header>
+
+	<main class="fl-wrap">
+		<section class="fl-hero" aria-labelledby="fl-title">
+			<div class="fl-intro">
+				<ResponsiveImage
+					class="fl-icon"
+					base="/fleety/icon"
+					widths={[64, 128, 192, 288]}
+					sizes="(max-width: 699px) 80px, 96px"
+					fallback="png"
+					alt=""
+					width="96"
+					height="96"
+					decoding="async"
+					data-morph
+					style="view-transition-name: project-fleety"
+				/>
+				<h1 id="fl-title">{intro.title}</h1>
+				<p class="fl-lede">{intro.slogan}</p>
+				<div class="fl-ctas">
+					<button type="button" class="fl-button fl-button--primary" aria-haspopup="dialog" data-download-open>
+						<Icon name="download" />
+						Download
+					</button>
+					<a class="fl-button" href={links.github} target="_blank" rel="noopener noreferrer">
+						<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={github.path} /></svg>
+						GitHub
+					</a>
+				</div>
+			</div>
+			<div class="fl-live">
+				<DeviceCard kind="desktop" name="linux pc" system="Arch Linux · up 13d 0h" disk={{ used: 43, free: "529 GiB" }} today="861 Wh · $0.26" />
+				<DeviceCard kind="laptop" name="sid's macbook pro" system="macOS 27.2 · up 2d 4h" disk={{ used: 91, free: "41.4 GiB" }} battery={80} cores={10} warning="Disk nearly full: /, 41.4 GiB free" today="336 Wh · $0.10" />
+			</div>
+		</section>
+
+		<section class="fl-section fl-energy" aria-label="Energy and power">
+			<EnergyPanel />
+		</section>
+
+		<section class="fl-section" aria-labelledby="fl-ai" data-charts>
+			<h2 id="fl-ai">What's left of your AI plans</h2>
+			<div class="fl-plans">
+				{
+					plans.map((p) => (
+						<Panel title={p.name} note={p.plan} color={p.color} data-panel class={p.chart ? "fl-plan--wide" : undefined}>
+							<div class="fl-limits">
+								{p.limits.map((l) => (
+									<div class="fl-limit">
+										<div><span>{l.name}</span><b>{l.left}% left</b></div>
+										<Meter value={l.left} color={ramp(1 - l.left / 100)} />
+										<div class="fl-dim">resets in {l.resets}</div>
+									</div>
+								))}
+							</div>
+							{p.chart && (
+								<div class="fl-over">
+									<div class="fl-over__head"><h4>Limit left over time</h4><span class="fl-dim" data-over-note>now</span></div>
+									<Chart name="limits" range="week" label="Claude limits left over time" note="[data-over-note]" />
+									<Ranges ranges={["day", "week", "month"]} current="week" label="Range of the limits chart" />
+								</div>
+							)}
+						</Panel>
+					))
+				}
+			</div>
+			<p class="fl-caption">Works with Claude, Codex and Grok Build. Off until you turn it on.</p>
+		</section>
+
+		<section class="fl-section" aria-labelledby="fl-apps">
+			<h2 id="fl-apps">On your phone and on your desk</h2>
+			<Panel title="iphone" note="iOS 18 or later" color="var(--fl-cpu)" class="fl-phones">
+				<div class="fl-strip" tabindex="0" role="group" aria-label="iPhone screenshots">
+					{
+						phones.map((p) => (
+							<ResponsiveImage base={p.base} widths={[400, 800]} sizes="(max-width: 699px) 240px, 300px" fallback="jpg" alt={p.alt} width="800" height="1739" loading="lazy" decoding="async" />
+						))
+					}
+				</div>
+			</Panel>
+			<div class="fl-pair">
+				{
+					desktops.map((d) => (
+						<Panel title={d.title} note={d.note} color={d.color} class="fl-desktop">
+							<ResponsiveImage base={d.base} widths={[800, 1600]} sizes="(max-width: 699px) 520px, (max-width: 1248px) 50vw, 580px" fallback="jpg" alt={d.alt} width={d.width} height={d.height} loading="lazy" decoding="async" style={`--crop: ${d.crop}`} />
+							<p>{d.text}</p>
+						</Panel>
+					))
+				}
+			</div>
+			<p class="fl-caption">All the data on this page is made up.</p>
+		</section>
+
+		<section class="fl-section" aria-labelledby="fl-how">
+			<h2 id="fl-how">Straight from your machines to you</h2>
+			<div class="fl-facts">
+				{facts.map((f) => <Fact {...f} />)}
+			</div>
+			<p class="fl-more"><a href={links.security} target="_blank" rel="noopener noreferrer">More about security</a></p>
+		</section>
+
+		<section class="fl-section" aria-labelledby="fl-setup">
+			<h2 id="fl-setup">Set up a machine</h2>
+			<p class="fl-need">Needs Tailscale on both ends, plus Go 1.21 and Git on the machine.</p>
+			<Panel title="setup" note="Linux and macOS" color="var(--fl-good)">
+				<ol class="fl-steps" role="list">
+					{
+						steps.map((s, i) => (
+							<li>
+								<span class="fl-step" aria-hidden="true">{i + 1}</span>
+								<div>
+									<h3>{s.title}</h3>
+									<p>{s.text}</p>
+									{s.command && (
+										<div class="fl-command">
+											<code tabindex="0">{s.command}</code>
+											<button type="button" data-copy={s.command} aria-label={`Copy the command: ${s.title}`} hidden>Copy</button>
+										</div>
+									)}
+								</div>
+							</li>
+						))
+					}
+				</ol>
+			</Panel>
+			<p class="fl-more">
+				<a href={links.setup} target="_blank" rel="noopener noreferrer">Full setup guide</a>
+				<a href={links.linux} target="_blank" rel="noopener noreferrer">Install the Linux app</a>
+			</p>
+		</section>
+	</main>
+
+	<footer class="fl-wrap fl-footer">
+		<nav aria-label="Sid Lakkoju elsewhere">
+			{
+				socialIcons.map((s) => (
+					<a class="lg-hit" href={s.href} target="_blank" rel="me noopener noreferrer" aria-label={`${name} on ${s.label}`}>
+						<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
+					</a>
+				))
+			}
+		</nav>
+		<p>{name} · <a class="lg-hit" href="/" data-back>sidlakkoju.github.io</a></p>
+	</footer>
+
+	<dialog class="fl-dialog" tabindex="-1" aria-labelledby="fl-download-title" data-download>
+		<div class="fl-dialog__body">
+			<header>
+				<h2 id="fl-download-title">Download</h2>
+				<form method="dialog"><button aria-label="Close"><Icon name="close" size={18} /></button></form>
+			</header>
+			<ul role="list">
+				{
+					downloads.map((d) => (
+						<li>
+							<span><b>{d.name}</b><small>{d.detail}</small></span>
+							{d.ready ? (
+								<a class="fl-button" href={d.href} download={d.file ? "" : undefined} target={d.file ? undefined : "_blank"} rel="noopener noreferrer">{d.action}</a>
+							) : (
+								<span class="fl-dim">{d.waiting}</span>
+							)}
+						</li>
+					))
+				}
+			</ul>
+			{!betaOpen && <p class="fl-caption">TestFlight opens to new testers once Apple approves the beta.</p>}
+		</div>
+	</dialog>
+</BaseLayout>
+
+<script>
+	import { initBackLinks } from "../scripts/back-links";
+	import { initCharts } from "../scripts/fleety/interact";
+	import { START, graphPath, readingAt, type Kind } from "../scripts/fleety/readings";
+
+	const cards = [...document.querySelectorAll<HTMLElement>("[data-device]")].map((el) => ({
+		kind: el.dataset.device as Kind,
+		graph: el.querySelector("[data-graph]")!,
+		meters: [...el.querySelectorAll<HTMLElement>("[data-meter]")],
+		percents: [...el.querySelectorAll<HTMLElement>("[data-percent]")],
+		texts: [...el.querySelectorAll<HTMLElement>("[data-text]")],
+	}));
+	let time = START;
+	const tick = () => {
+		time++;
+		for (const card of cards) {
+			const now = readingAt(card.kind, time) as unknown as Record<string, string | number>;
+			card.graph.setAttribute("d", graphPath(card.kind, time));
+			for (const el of card.meters) el.style.setProperty("--v", String(now[el.dataset.meter!]));
+			for (const el of card.percents) el.textContent = `${now[el.dataset.percent!]}%`;
+			for (const el of card.texts) el.textContent = String(now[el.dataset.text!]);
+		}
+	};
+
+	const still = matchMedia("(prefers-reduced-motion: reduce)");
+	let timer = 0;
+	let visible = false;
+	const update = () => {
+		const run = visible && !document.hidden && !still.matches;
+		if (run && !timer) timer = window.setInterval(tick, 1000);
+		if (!run && timer) {
+			clearInterval(timer);
+			timer = 0;
+		}
+	};
+	new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		update();
+	}).observe(document.querySelector(".fl-live")!);
+	document.addEventListener("visibilitychange", update);
+	still.addEventListener("change", update);
+
+	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+		if (!navigator.clipboard) break;
+		button.hidden = false;
+		button.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(button.dataset.copy!);
+				button.textContent = "Copied";
+			} catch {
+				button.textContent = "Failed";
+			}
+			setTimeout(() => (button.textContent = "Copy"), 1600);
+		});
+	}
+
+	initBackLinks();
+	initCharts();
+
+	const facts = document.querySelector<HTMLElement>(".fl-facts")!;
+	new IntersectionObserver(([entry]) => facts.classList.toggle("is-playing", entry.isIntersecting)).observe(facts);
+
+	const dialog = document.querySelector<HTMLDialogElement>("[data-download]")!;
+	document.querySelector("[data-download-open]")!.addEventListener("click", () => {
+		dialog.showModal();
+		dialog.focus();
+	});
+	dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+
+	const icon = document.querySelector<HTMLElement>("[data-morph]");
+	window.addEventListener("pageswap", (e) => {
+		if (!icon) return;
+		const r = icon.getBoundingClientRect();
+		const onScreen = r.bottom > 0 && r.top < window.innerHeight;
+		const traverse = (e as Event & { activation?: { navigationType?: string } }).activation?.navigationType === "traverse";
+		if (!onScreen || !traverse) icon.style.viewTransitionName = "none";
+	});
+	window.addEventListener("pageshow", () => icon?.style.setProperty("view-transition-name", "project-fleety"));
+</script>

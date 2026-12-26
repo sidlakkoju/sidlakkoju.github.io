@@ -46,4 +46,11 @@ export const projects = [
 		tagline: "Steer with your iPhone",
 		icon: "/roadster-racing/icon",
 	},
+	{
+		slug: "fleety",
+		href: "/fleety/",
+		title: "Fleety",
+		tagline: "Live stats for all your computers",
+		icon: "/fleety/icon",
+	},
 ];

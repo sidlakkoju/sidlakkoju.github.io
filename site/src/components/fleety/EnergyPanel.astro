@@ -1,0 +1,96 @@
+---
+import Panel from "./Panel.astro";
+import Chart from "./Chart.astro";
+import Ranges from "./Ranges.astro";
+import { totals } from "../../scripts/fleety/history";
+
+const now = totals("day");
+const facts = [
+	["average", now.average],
+	["peak", now.peak],
+	["per month", now.month],
+];
+---
+
+<div class="en" data-charts>
+	<Ranges ranges={["day", "week", "month", "year"]} current="day" label="Range of the energy charts" />
+	<div class="en-grid">
+		<div class="en-column">
+			<Panel title="total" color="var(--fl-battery)">
+				<div class="en-total">
+					<strong data-total="energy">{now.energy}</strong>
+					<span data-total="cost">{now.cost}</span>
+				</div>
+				<dl>
+					{facts.map(([name, value]) => <div><dt>{name}</dt><dd data-total={name === "per month" ? "month" : name}>{value}</dd></div>)}
+				</dl>
+			</Panel>
+			<Panel title="power" note="average" color="var(--fl-sensors)" data-panel class="en-power">
+				<Chart name="power" range="day" label="Power over time" />
+			</Panel>
+		</div>
+		<Panel title="energy" note="per hour, Wh" color="var(--fl-battery)" data-panel class="en-energy">
+			<Chart name="energy" range="day" label="Energy over time, by part" shares />
+		</Panel>
+	</div>
+</div>
+
+<style>
+	.en-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 28px;
+		margin-top: 32px;
+	}
+	.en-column {
+		display: grid;
+		align-content: space-between;
+		gap: 28px;
+		min-width: 0;
+	}
+	.en-energy {
+		--plot: 330px;
+	}
+	.en-power {
+		--plot: 228px;
+	}
+	.en-total {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		font-family: var(--lg-font-display);
+		font-size: 30px;
+		line-height: 36px;
+		letter-spacing: -0.02em;
+	}
+	.en-total span {
+		color: var(--fl-battery);
+	}
+	dl {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin: 10px 0 0;
+	}
+	dt {
+		color: var(--fl-dim);
+	}
+	dd {
+		margin: 0;
+		font-weight: 600;
+	}
+	@media (max-width: 799px) {
+		.en-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.en-column {
+			display: contents;
+		}
+		.en-energy {
+			--plot: 210px;
+		}
+		.en-power {
+			--plot: 160px;
+			order: 1;
+		}
+	}
+</style>

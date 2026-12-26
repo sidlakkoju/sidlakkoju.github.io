@@ -1,0 +1,169 @@
+---
+import Panel from "./Panel.astro";
+import Meter from "./Meter.astro";
+import { COLUMNS, PITCH, ROWS, START, graphPath, readingAt, type Kind } from "../../scripts/fleety/readings";
+
+interface Props {
+	kind: Kind;
+	name: string;
+	system: string;
+	disk: { used: number; free: string };
+	battery?: number;
+	cores?: number;
+	warning?: string;
+	today: string;
+}
+const { kind, name, system, disk, battery, cores, warning, today } = Astro.props;
+const now = readingAt(kind, START);
+const width = COLUMNS * PITCH;
+const height = ROWS * PITCH;
+---
+
+<Panel title={name} color="var(--fl-cpu)" data-device={kind}>
+	<div class="dev-state"><span><i class="dev-dot"></i>online</span><span class="fl-dim">{system}</span></div>
+	{(cores || warning) && (
+		<div class="dev-warnings">
+			{cores && (
+				<div class="dev-warning" style="--w: var(--fl-critical)">
+					<svg viewBox="0 0 16 16" role="img" aria-label="Critical"><path d="M5 .8h6L15.2 5v6L11 15.2H5L.8 11V5z" /><path class="dev-mark" d="M8 4.4v4M8 11.4v.1" /></svg>
+					<span>High load: <span data-text="load">{now.load}</span> on {cores} cores</span>
+				</div>
+			)}
+			{warning && (
+				<div class="dev-warning" style="--w: var(--fl-caution)">
+					<svg viewBox="0 0 16 16" role="img" aria-label="Warning"><path d="M8 2 14.8 14H1.2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path class="dev-mark" d="M8 6v4M8 12.6v.1" /></svg>
+					<span>{warning}</span>
+				</div>
+			)}
+		</div>
+	)}
+	<div class="dev-graph" aria-hidden="true">
+		<svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+			<defs>
+				<linearGradient id={`${kind}-ramp`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={height} y2="0">
+					<stop stop-color="#45D680" /><stop offset=".5" stop-color="#F5D14D" /><stop offset="1" stop-color="#FA6161" />
+				</linearGradient>
+				<pattern id={`${kind}-dots`} width={PITCH} height={PITCH} patternUnits="userSpaceOnUse">
+					<rect y="1" width="3" height="3" fill="#fff" />
+				</pattern>
+				<mask id={`${kind}-mask`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
+					<rect width={width} height={height} fill={`url(#${kind}-dots)`} />
+				</mask>
+			</defs>
+			<g mask={`url(#${kind}-mask)`}><path data-graph d={graphPath(kind, START)} fill={`url(#${kind}-ramp)`} /></g>
+		</svg>
+	</div>
+	<div class="dev-rows">
+		<span class="fl-dim">cpu</span><Meter value={now.cpu} field="cpu" /><span class="dev-value" data-percent="cpu">{now.cpu}%</span><span class="dev-more">load <span data-text="load">{now.load}</span></span>
+		<span class="fl-dim">mem</span><Meter value={now.mem} field="mem" /><span class="dev-value" data-percent="mem">{now.mem}%</span><span class="dev-more"><span data-text="free">{now.free}</span> GiB avail</span>
+		<span class="fl-dim">disk</span><Meter value={disk.used} /><span class="dev-value">{disk.used}%</span><span class="dev-more">{disk.free} free</span>
+		{battery && <><span class="fl-dim">batt</span><Meter value={battery} color="#45D680" /><span class="dev-value">{battery}%</span><span class="dev-more">plugged in</span></>}
+	</div>
+	<div class="dev-line"><span class="fl-dim">net</span><span><b class="dev-down">↓</b> <span data-text="down">{now.down}</span></span><span><b class="dev-up">↑</b> <span data-text="up">{now.up}</span></span></div>
+	<div class="dev-line"><span class="fl-dim">power</span><span class="dev-watts" data-text="watts">{now.watts}</span><span class="dev-more">today <span class="dev-today">{today}</span></span></div>
+</Panel>
+
+<style>
+	.dev-state,
+	.dev-line {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+	}
+	.dev-state {
+		justify-content: space-between;
+	}
+	.dev-dot {
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 8px;
+		border-radius: 50%;
+		background: var(--fl-good);
+	}
+	.dev-warnings {
+		display: grid;
+		gap: 5px;
+		margin-top: 10px;
+	}
+	.dev-warning {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 5px 10px;
+		border-radius: 8px;
+		background: color-mix(in srgb, var(--w) 14%, transparent);
+		font: 500 13px/18px var(--lg-font-text);
+		font-variant-numeric: tabular-nums;
+	}
+	.dev-warning svg {
+		flex: none;
+		width: 14px;
+		height: 14px;
+		color: var(--w);
+		fill: currentColor;
+	}
+	.dev-warning .dev-mark {
+		fill: none;
+		stroke: var(--fl-bg);
+		stroke-width: 1.8;
+		stroke-linecap: round;
+	}
+	.dev-watts {
+		color: var(--fl-battery);
+	}
+	.dev-today {
+		color: var(--fl-text);
+	}
+	.dev-graph {
+		display: flex;
+		justify-content: flex-end;
+		height: 48px;
+		margin: 10px 0 12px;
+		overflow: hidden;
+	}
+	.dev-graph svg {
+		flex: none;
+	}
+	.dev-rows {
+		display: grid;
+		grid-template-columns: 4ch minmax(0, 1fr) 4ch 14ch;
+		align-items: center;
+		gap: 7px 10px;
+	}
+	.dev-value,
+	.dev-more {
+		text-align: right;
+		white-space: nowrap;
+	}
+	.dev-more {
+		color: var(--fl-dim);
+	}
+	.dev-line {
+		margin-top: 7px;
+		white-space: nowrap;
+	}
+	.dev-line > :first-child {
+		width: 5ch;
+	}
+	.dev-line > :nth-child(2) {
+		min-width: 13ch;
+	}
+	.dev-line .dev-more {
+		margin-left: auto;
+	}
+	.dev-down {
+		color: var(--fl-network);
+	}
+	.dev-up {
+		color: var(--fl-upload);
+	}
+	@media (max-width: 480px) {
+		.dev-line {
+			gap: 8px;
+		}
+		.dev-line > :nth-child(2) {
+			min-width: 0;
+		}
+	}
+</style>
