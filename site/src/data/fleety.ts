@@ -9,7 +9,7 @@ export const links = {
 const release = `${links.github}/releases/latest/download`;
 
 export const downloads = [
-	{ name: "Mac", detail: "macOS 15 or later", action: "Download", href: `${release}/Fleety-macOS.zip`, file: true, ready: false, waiting: "Not ready yet" },
+	{ name: "Mac", detail: "macOS 15 or later", action: "Download", href: `${release}/Fleety-macOS.dmg`, file: true, ready: true, waiting: "" },
 	{
 		name: "Linux",
 		detail: "Pick your system. For Intel and AMD.",
@@ -114,12 +114,12 @@ export const facts: { title: string; text: string; color: string; art: FactArt }
 export const steps = [
 	{
 		title: "Install the agent",
-		text: "The Linux app does this for you: open it and flip the switch. On a Mac or a server, run this.",
+		text: "The Mac and Linux apps do this for you: open one and flip the switch. On a server, run this.",
 		command: "git clone https://github.com/sidlakkoju/fleet-monitor.git && ./fleet-monitor/install.sh",
 	},
 	{
 		title: "Get a setup code",
-		text: "The Linux app shows it as a QR code. Anywhere else, run this. It works once, for 10 minutes.",
+		text: "The Mac and Linux apps show it as a QR code. On a server, run this. It works once, for 10 minutes.",
 		command: "~/.local/bin/fleet-agent -pair",
 	},
 	{
