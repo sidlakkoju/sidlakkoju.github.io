@@ -5,18 +5,19 @@ import { COLUMNS, PITCH, ROWS, START, graphPath, readingAt, type Kind } from "..
 
 interface Props {
 	kind: Kind;
+	name: string;
 	system: string;
 	disk: { used: number; free: string };
 	battery?: number;
 	today: string;
 }
-const { kind, system, disk, battery, today } = Astro.props;
+const { kind, name, system, disk, battery, today } = Astro.props;
 const now = readingAt(kind, START);
 const width = COLUMNS * PITCH;
 const height = ROWS * PITCH;
 ---
 
-<Panel title={kind} color="var(--fl-cpu)" data-device={kind}>
+<Panel title={name} color="var(--fl-cpu)" data-device={kind}>
 	<div class="dev-state"><span><i class="dev-dot"></i>online</span><span class="fl-dim">{system}</span></div>
 	<div class="dev-graph" aria-hidden="true">
 		<svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
