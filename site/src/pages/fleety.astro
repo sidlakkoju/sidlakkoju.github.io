@@ -1,0 +1,302 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
+import Panel from "../components/fleety/Panel.astro";
+import Meter from "../components/fleety/Meter.astro";
+import DeviceCard from "../components/fleety/DeviceCard.astro";
+import EnergyPanel from "../components/fleety/EnergyPanel.astro";
+import "../styles/fleety.css";
+import { name, siteUrl, socialIcons } from "../data/site";
+import { betaOpen, desktops, facts, intro, links, phones, plans, steps } from "../data/fleety";
+import { ramp } from "../scripts/fleety/ramp";
+
+const url = new URL("/fleety/", siteUrl).href;
+const title = "Fleety: live stats for your computers on iPhone, Mac and Linux";
+const description =
+	"Fleety shows what your computers are doing, live: CPU, memory, disks, network, GPU, temperatures, processes, energy use and its cost. Open source.";
+const ogImage = "/fleety/og.png";
+const github = socialIcons.find((s) => s.key === "github")!;
+
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "SoftwareApplication",
+			"@id": `${url}#app`,
+			name: intro.title,
+			description,
+			url,
+			image: new URL("/fleety/icon.png", siteUrl).href,
+			applicationCategory: "UtilitiesApplication",
+			operatingSystem: "iOS 18, macOS 15, Linux",
+			offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+			author: { "@id": `${siteUrl}#person` },
+			license: "https://opensource.org/license/mit",
+			sameAs: links.github,
+		},
+		{
+			"@type": "WebPage",
+			"@id": `${url}#webpage`,
+			url,
+			name: title,
+			description,
+			inLanguage: "en",
+			isPartOf: { "@id": `${siteUrl}#website` },
+			about: { "@id": `${url}#app` },
+			primaryImageOfPage: { "@type": "ImageObject", url: new URL(ogImage, siteUrl).href, width: 1200, height: 630 },
+		},
+		{ "@type": "Person", "@id": `${siteUrl}#person`, name, url: siteUrl },
+	],
+};
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	url={url}
+	ogImage={ogImage}
+	ogImageAlt="Fleety app icon beside live CPU, memory and power readings"
+	structuredData={structuredData}
+	icons={[
+		{ rel: "icon", href: "/fleety/icon-64.png", type: "image/png", sizes: "64x64" },
+		{ rel: "icon", href: "/fleety/icon-192.png", type: "image/png", sizes: "192x192" },
+		{ rel: "apple-touch-icon", href: "/fleety/apple-touch-icon.png" },
+	]}
+	bodyClass="fl"
+>
+	<header class="fl-wrap fl-nav">
+		<a class="lg-chip fl-back" href="/" data-back>
+			<Icon name="arrow-left" size={16} />
+			{name}
+		</a>
+	</header>
+
+	<main class="fl-wrap">
+		<section class="fl-hero" aria-labelledby="fl-title">
+			<div class="fl-intro">
+				<ResponsiveImage
+					class="fl-icon"
+					base="/fleety/icon"
+					widths={[64, 128, 192, 288]}
+					sizes="(max-width: 699px) 80px, 96px"
+					fallback="png"
+					alt=""
+					width="96"
+					height="96"
+					decoding="async"
+					data-morph
+					style="view-transition-name: project-fleety"
+				/>
+				<h1 id="fl-title">{intro.title}</h1>
+				<p class="fl-lede">{intro.lede}</p>
+				<div class="fl-ctas">
+					<a class:list={["fl-button", { "fl-button--primary": !betaOpen }]} href={links.github} target="_blank" rel="noopener noreferrer">
+						<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={github.path} /></svg>
+						GitHub
+					</a>
+					<a class:list={["fl-button", { "fl-button--primary": betaOpen }]} href={links.testflight} target="_blank" rel="noopener noreferrer">
+						{intro.testflight}
+					</a>
+				</div>
+				<p class="fl-caption">{intro.caption}</p>
+			</div>
+			<div class="fl-live">
+				<DeviceCard kind="desktop" system="Arch Linux · up 13d 0h" disk={{ used: 43, free: "529 GiB" }} today="861 Wh · $0.26" />
+				<DeviceCard kind="laptop" system="macOS 27.2 · up 2d 4h" disk={{ used: 62, free: "173 GiB" }} battery={64} today="94 Wh · $0.03" />
+				<p class="fl-caption">Two made-up machines, drawn the way the app draws them.</p>
+			</div>
+		</section>
+
+		<section class="fl-split" aria-labelledby="fl-energy">
+			<div class="fl-copy">
+				<h2 id="fl-energy">What it draws, and what that costs</h2>
+				<p>Each machine logs its power every 15 seconds. The app charts the last day, week, month or year, and works out the cost from your price per kWh.</p>
+				<p>
+					Part of it is measured and part is estimated, and the app marks which is which. On Linux it measures the CPU and NVIDIA GPUs. On a Mac it measures the whole computer.
+					<a href={links.accuracy} target="_blank" rel="noopener noreferrer">How accurate is it?</a>
+				</p>
+			</div>
+			<EnergyPanel />
+		</section>
+
+		<section class="fl-split fl-split--flip" aria-labelledby="fl-ai">
+			<div class="fl-copy">
+				<h2 id="fl-ai">What's left of your AI plans</h2>
+				<p>See how much of your Claude, Codex and Grok Build limits is left, when each one resets, and how many tokens you used per provider and model.</p>
+				<p>It is off until you turn it on. Your AI logins stay on the machine they are on, and go only to the provider they belong to.</p>
+			</div>
+			<div class="fl-plans">
+				{
+					plans.map((p) => (
+						<Panel title={p.name} note={p.plan} color={p.color}>
+							{p.limits.map((l) => (
+								<div class="fl-limit">
+									<div><span>{l.name}</span><b>{l.left}% left</b></div>
+									<Meter value={l.left} color={ramp(1 - l.left / 100)} />
+									<div class="fl-dim">resets in {l.resets}</div>
+								</div>
+							))}
+						</Panel>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="fl-section" aria-labelledby="fl-apps">
+			<h2 id="fl-apps">On your phone and on your desk</h2>
+			<Panel title="iphone" note="iOS 18 or later" color="var(--fl-cpu)" class="fl-phones">
+				<div class="fl-strip" tabindex="0" role="group" aria-label="iPhone screenshots">
+					{
+						phones.map((p) => (
+							<ResponsiveImage base={p.base} widths={[400, 800]} sizes="(max-width: 699px) 240px, 300px" fallback="jpg" alt={p.alt} width="800" height="1739" loading="lazy" decoding="async" />
+						))
+					}
+				</div>
+			</Panel>
+			<div class="fl-pair">
+				{
+					desktops.map((d) => (
+						<Panel title={d.title} note={d.note} color={d.color} class="fl-desktop">
+							<ResponsiveImage base={d.base} widths={[800, 1600]} sizes="(max-width: 699px) 520px, (max-width: 1248px) 50vw, 580px" fallback="jpg" alt={d.alt} width={d.width} height={d.height} loading="lazy" decoding="async" style={`--crop: ${d.crop}`} />
+							<p>{d.text}</p>
+						</Panel>
+					))
+				}
+			</div>
+			<p class="fl-caption">The data in these screenshots is made up.</p>
+		</section>
+
+		<section class="fl-section" aria-labelledby="fl-how">
+			<h2 id="fl-how">Straight from your machines to you</h2>
+			<ul class="fl-facts" role="list">
+				{facts.map((f) => <li><h3>{f.title}</h3><p>{f.text}</p></li>)}
+			</ul>
+			<p class="fl-more"><a href={links.security} target="_blank" rel="noopener noreferrer">More about security</a></p>
+		</section>
+
+		<section class="fl-section" aria-labelledby="fl-setup">
+			<h2 id="fl-setup">Set up a machine</h2>
+			<p class="fl-need">You need Tailscale on the machine and on your phone, plus Go 1.21 or later and Git on the machine. On Linux, power readings take one extra command with sudo, which is in the full guide.</p>
+			<Panel title="setup" note="Linux and macOS" color="var(--fl-good)">
+				<ol class="fl-steps" role="list">
+					{
+						steps.map((s, i) => (
+							<li>
+								<span class="fl-step" aria-hidden="true">{i + 1}</span>
+								<div>
+									<h3>{s.title}</h3>
+									<p>{s.text}</p>
+									{s.command && (
+										<div class="fl-command">
+											<code tabindex="0">{s.command}</code>
+											<button type="button" data-copy={s.command} aria-label={`Copy the command: ${s.title}`} hidden>Copy</button>
+										</div>
+									)}
+								</div>
+							</li>
+						))
+					}
+				</ol>
+			</Panel>
+			<p class="fl-more">
+				<a href={links.setup} target="_blank" rel="noopener noreferrer">Full setup guide</a>
+				<a href={links.linux} target="_blank" rel="noopener noreferrer">Install the Linux app</a>
+			</p>
+		</section>
+	</main>
+
+	<footer class="fl-wrap fl-footer">
+		<nav aria-label="Sid Lakkoju elsewhere">
+			{
+				socialIcons.map((s) => (
+					<a class="lg-hit" href={s.href} target="_blank" rel="me noopener noreferrer" aria-label={`${name} on ${s.label}`}>
+						<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
+					</a>
+				))
+			}
+		</nav>
+		<p>{name} · <a class="lg-hit" href="/" data-back>sidlakkoju.github.io</a></p>
+	</footer>
+</BaseLayout>
+
+<script>
+	import { START, graphPath, readingAt, type Kind } from "../scripts/fleety/readings";
+
+	const cards = [...document.querySelectorAll<HTMLElement>("[data-device]")].map((el) => ({
+		kind: el.dataset.device as Kind,
+		graph: el.querySelector("[data-graph]")!,
+		meters: [...el.querySelectorAll<HTMLElement>("[data-meter]")],
+		percents: [...el.querySelectorAll<HTMLElement>("[data-percent]")],
+		texts: [...el.querySelectorAll<HTMLElement>("[data-text]")],
+	}));
+	let time = START;
+	const tick = () => {
+		time++;
+		for (const card of cards) {
+			const now = readingAt(card.kind, time) as unknown as Record<string, string | number>;
+			card.graph.setAttribute("d", graphPath(card.kind, time));
+			for (const el of card.meters) el.style.setProperty("--v", String(now[el.dataset.meter!]));
+			for (const el of card.percents) el.textContent = `${now[el.dataset.percent!]}%`;
+			for (const el of card.texts) el.textContent = String(now[el.dataset.text!]);
+		}
+	};
+
+	const still = matchMedia("(prefers-reduced-motion: reduce)");
+	let timer = 0;
+	let visible = false;
+	const update = () => {
+		const run = visible && !document.hidden && !still.matches;
+		if (run && !timer) timer = window.setInterval(tick, 1000);
+		if (!run && timer) {
+			clearInterval(timer);
+			timer = 0;
+		}
+	};
+	new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		update();
+	}).observe(document.querySelector(".fl-live")!);
+	document.addEventListener("visibilitychange", update);
+	still.addEventListener("change", update);
+
+	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+		if (!navigator.clipboard) break;
+		button.hidden = false;
+		button.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(button.dataset.copy!);
+				button.textContent = "Copied";
+			} catch {
+				button.textContent = "Failed";
+			}
+			setTimeout(() => (button.textContent = "Copy"), 1600);
+		});
+	}
+
+	const fromHome = (() => {
+		try {
+			const ref = new URL(document.referrer);
+			return ref.origin === location.origin && ref.pathname === "/" && history.length > 1;
+		} catch {
+			return false;
+		}
+	})();
+	for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-back]")) {
+		link.addEventListener("click", (e) => {
+			if (!fromHome || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+			e.preventDefault();
+			history.back();
+		});
+	}
+
+	const icon = document.querySelector<HTMLElement>("[data-morph]");
+	window.addEventListener("pageswap", (e) => {
+		if (!icon) return;
+		const r = icon.getBoundingClientRect();
+		const onScreen = r.bottom > 0 && r.top < window.innerHeight;
+		const traverse = (e as Event & { activation?: { navigationType?: string } }).activation?.navigationType === "traverse";
+		if (!onScreen || !traverse) icon.style.viewTransitionName = "none";
+	});
+	window.addEventListener("pageshow", () => icon?.style.setProperty("view-transition-name", "project-fleety"));
+</script>

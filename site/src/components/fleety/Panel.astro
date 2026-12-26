@@ -1,0 +1,19 @@
+---
+interface Props {
+	title: string;
+	note?: string;
+	color?: string;
+	heading?: "h2" | "h3" | "p";
+	class?: string;
+	[key: `data-${string}`]: string | boolean | undefined;
+}
+const { title, note, color = "var(--fl-dim)", heading: Heading = "h3", class: className, ...rest } = Astro.props;
+---
+
+<div class:list={["fl-panel", className]} style={`--c: ${color}`} {...rest}>
+	<div class="fl-panel__bar">
+		<Heading class="fl-panel__title">{title}</Heading>
+		{note && <span class="fl-panel__note" data-note>{note}</span>}
+	</div>
+	<slot />
+</div>

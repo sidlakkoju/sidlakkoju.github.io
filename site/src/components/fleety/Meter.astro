@@ -1,0 +1,12 @@
+---
+interface Props {
+	value: number;
+	color?: string;
+	field?: string;
+}
+const { value, color, field } = Astro.props;
+---
+
+<span class="fl-meter" aria-hidden="true">
+	<i data-meter={field} style={`--v: ${value}${color ? `; background: ${color}` : ""}`}></i>
+</span>
