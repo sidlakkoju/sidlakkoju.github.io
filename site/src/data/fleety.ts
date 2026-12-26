@@ -10,7 +10,18 @@ const release = `${links.github}/releases/latest/download`;
 
 export const downloads = [
 	{ name: "Mac", detail: "macOS 15 or later", action: "Download", href: `${release}/Fleety-macOS.zip`, file: true, ready: false, waiting: "Not ready yet" },
-	{ name: "Linux", detail: "Made for KDE Plasma 6", action: "Download", href: `${release}/Fleety-Linux-x86_64.tar.gz`, file: true, ready: false, waiting: "Not ready yet" },
+	{
+		name: "Linux",
+		detail: "Pick your system. For Intel and AMD.",
+		ready: true,
+		files: [
+			{ name: "Ubuntu 26.04", href: `${release}/Fleety-x86_64.deb` },
+			{ name: "Debian 13", href: `${release}/Fleety-x86_64.deb` },
+			{ name: "Fedora", href: `${release}/Fleety-x86_64.rpm` },
+			{ name: "Arch", href: `${release}/Fleety-x86_64.pkg.tar.zst` },
+			{ name: "Other (AppImage)", href: `${release}/Fleety-x86_64.AppImage` },
+		],
+	},
 	{ name: "iPhone", detail: "iOS 18 or later", action: "TestFlight", href: links.testflight, file: false, ready: true, waiting: "" },
 ];
 
@@ -103,12 +114,12 @@ export const facts: { title: string; text: string; color: string; art: FactArt }
 export const steps = [
 	{
 		title: "Install the agent",
-		text: "On each Linux machine or Mac.",
+		text: "The Linux app does this for you: open it and flip the switch. On a Mac or a server, run this.",
 		command: "git clone https://github.com/sidlakkoju/fleet-monitor.git && ./fleet-monitor/install.sh",
 	},
 	{
 		title: "Get a setup code",
-		text: "It works once, for 10 minutes.",
+		text: "The Linux app shows it as a QR code. Anywhere else, run this. It works once, for 10 minutes.",
 		command: "~/.local/bin/fleet-agent -pair",
 	},
 	{

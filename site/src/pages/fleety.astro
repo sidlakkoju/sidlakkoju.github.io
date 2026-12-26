@@ -177,7 +177,7 @@ const structuredData = {
 
 		<section class="fl-section" aria-labelledby="fl-setup">
 			<h2 id="fl-setup">Set up a machine</h2>
-			<p class="fl-need">Needs Tailscale on both ends, plus Go 1.21 and Git on the machine.</p>
+			<p class="fl-need">Needs Tailscale on both ends. The commands also need Go 1.21 and Git.</p>
 			<Panel title="setup" note="Linux and macOS" color="var(--fl-good)">
 				<ol class="fl-steps" role="list">
 					{
@@ -228,9 +228,13 @@ const structuredData = {
 			<ul role="list">
 				{
 					downloads.map((d) => (
-						<li>
+						<li class:list={{ "fl-dialog__many": d.files }}>
 							<span><b>{d.name}</b><small>{d.detail}</small></span>
-							{d.ready ? (
+							{d.files ? (
+								<div class="fl-files">
+									{d.files.map((f) => <a class="fl-button" href={f.href} download aria-label={`Download for ${f.name}`}>{f.name}</a>)}
+								</div>
+							) : d.ready ? (
 								<a class="fl-button" href={d.href} download={d.file ? "" : undefined} target={d.file ? undefined : "_blank"} rel="noopener noreferrer">{d.action}</a>
 							) : (
 								<span class="fl-dim">{d.waiting}</span>
