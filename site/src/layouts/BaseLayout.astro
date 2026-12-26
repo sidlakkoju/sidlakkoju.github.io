@@ -88,6 +88,7 @@ const ogImageUrl = new URL(ogImage, siteUrl).href;
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImageUrl} />
+		{ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
 		{structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
 	</head>

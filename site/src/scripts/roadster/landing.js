@@ -11,12 +11,12 @@ const scene = {one, spot, reduced, liftAt, position: () => scrollScreens}
 const demo = controllerScene(scene)
 const shots = [...document.querySelectorAll('.shot')]
 const picker = one('dialog')
-let bounds, stops, distance, height, start, scrollScreens=0
+let bounds, stops, distance, limit, height, start, scrollScreens=0
 function liftAt(s){
   return 1 - (1-Math.min(1,s/.4032))**3
 }
 function sync(){
-  const y = Math.max(0,Math.min(distance,spot.scrollTop))
+  const y = Math.max(0,Math.min(limit,spot.scrollTop))
   scrollScreens=y/height
   if(!reduced.matches){
     air.style.transform='translateY(calc(var(--rise) * '+liftAt(scrollScreens)+'))'
@@ -25,7 +25,7 @@ function sync(){
       if(y<bottom && y+height>top)img.style.transform='translate3d(0,'+offset*.18+'px,0)'
     }
   }
-  if(y+height*3.2>=start)demo.prepare()
+  if(y>0 && y+height*3.2>=start)demo.prepare()
   demo.setProgress((y-start)/Math.max(1,distance-start))
   let at=0
   while(at<stops.length-1 && y>=(at===0?height*.08:(stops[at]+stops[at+1])/2))at++
@@ -33,12 +33,14 @@ function sync(){
 }
 function measure(){
   height=Math.max(1,spot.clientHeight)
-  distance=Math.max(1,spot.scrollHeight-height)
   start=drive.offsetTop
+  distance=Math.max(1,start+drive.offsetHeight-height)
+  limit=Math.max(distance,spot.scrollHeight-height)
   bounds=shots.map(frame=>({img:frame.querySelector('img'),top:frame.offsetTop,bottom:frame.offsetTop+frame.offsetHeight}))
   stops=[0,.52*height,...bounds.map(({top,bottom},i)=>i ? (top+bottom-height)/2 : top)]
   if(!reduced.matches)stops.push(start,start+.69*(distance-start))
   stops.push(distance)
+  if(limit>distance)stops.push(limit)
   if(reduced.matches){
     air.style.removeProperty('transform')
     for(const {img} of bounds)img.style.removeProperty('transform')
