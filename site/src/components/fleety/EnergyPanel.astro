@@ -1,204 +1,96 @@
 ---
 import Panel from "./Panel.astro";
-import { energy } from "../../data/fleety";
-import { amount, hourName } from "../../scripts/fleety/units";
+import Chart from "./Chart.astro";
+import Ranges from "./Ranges.astro";
+import { totals } from "../../scripts/fleety/history";
 
-const total = energy.parts.reduce((sum, p) => sum + p.wh, 0);
-const marks = energy.hours.map((_, i) => ({ i, hour: energy.firstHour + i })).filter(({ hour }) => hour % 6 === 0);
-const place = (i: number) => `${(i / energy.hours.length) * 100}%`;
-const height = (wh: number) => `${(wh / energy.axisMax) * 100}%`;
+const now = totals("day");
+const facts = [
+	["average", now.average],
+	["peak", now.peak],
+	["per month", now.month],
+];
 ---
 
-<Panel title="energy" note="per hour, Wh" color="var(--fl-battery)" data-energy>
-	<div class="en-total">
-		<strong>{(total / 1000).toFixed(2)} kWh</strong>
-		<span>${((total / 1000) * energy.pricePerKwh).toFixed(2)}</span>
-	</div>
-	<div class="en-chart" role="img" aria-label="Energy per hour over a day, split into CPU, GPU and the rest of the system. The GPU uses the most in the evening.">
-		{energy.axis.map((v) => <span class="en-axis" style={`bottom: ${height(v)}`}><i>{v}</i></span>)}
-		<div class="en-plot" data-plot>
-			{marks.map(({ i, hour }) => <span class="en-mark" style={`left: ${place(i)}`}><i>{hourName(hour)}</i></span>)}
-			{
-				energy.hours.map((values) => (
-					<span class="en-bar">
-						{values.map((wh, k) => <i style={`height: ${height(wh)}; background: ${energy.parts[k].color}`} />)}
-					</span>
-				))
-			}
+<div class="en" data-charts>
+	<Ranges ranges={["day", "week", "month", "year"]} current="day" label="Range of the energy charts" />
+	<div class="en-grid">
+		<div class="en-column">
+			<Panel title="total" color="var(--fl-battery)">
+				<div class="en-total">
+					<strong data-total="energy">{now.energy}</strong>
+					<span data-total="cost">{now.cost}</span>
+				</div>
+				<dl>
+					{facts.map(([name, value]) => <div><dt>{name}</dt><dd data-total={name === "per month" ? "month" : name}>{value}</dd></div>)}
+				</dl>
+			</Panel>
+			<Panel title="power" note="average" color="var(--fl-sensors)" data-panel class="en-power">
+				<Chart name="power" range="day" label="Power over time" />
+			</Panel>
 		</div>
+		<Panel title="energy" note="per hour, Wh" color="var(--fl-battery)" data-panel class="en-energy">
+			<Chart name="energy" range="day" label="Energy over time, by part" shares />
+		</Panel>
 	</div>
-	<button type="button" class="en-rows" aria-pressed="false" aria-describedby="energy-hint" data-rows>
-		{
-			energy.parts.map((p) => (
-				<span class="en-row">
-					<i style={`background: ${p.color}`} />
-					<span>{p.name}{p.estimated && <em> est.</em>}</span>
-					<span class="en-value" data-value>{amount(p.wh, energy.pricePerKwh)}</span>
-				</span>
-			))
-		}
-	</button>
-	<p class="en-hint" id="energy-hint"><span class="fl-dim">Tap the values for percentages. Pick a bar for its hour.</span></p>
-</Panel>
-
-<script>
-	import { energy } from "../../data/fleety";
-	import { amount, hourName, share } from "../../scripts/fleety/units";
-
-	const root = document.querySelector<HTMLElement>("[data-energy]")!;
-	const note = root.querySelector<HTMLElement>("[data-note]")!;
-	const plot = root.querySelector<HTMLElement>("[data-plot]")!;
-	const rows = root.querySelector<HTMLButtonElement>("[data-rows]")!;
-	const values = [...rows.querySelectorAll<HTMLElement>("[data-value]")];
-	const bars = [...plot.querySelectorAll<HTMLElement>(".en-bar")];
-	const idleNote = note.textContent;
-	let shares = false;
-	let picked = -1;
-
-	const show = () => {
-		const parts = picked < 0 ? energy.parts.map((p) => p.wh) : energy.hours[picked];
-		const total = parts.reduce((a, b) => a + b, 0);
-		values.forEach((el, i) => (el.textContent = shares ? share(parts[i], total) : amount(parts[i], energy.pricePerKwh)));
-		note.textContent = picked < 0 ? idleNote : `${hourName(energy.firstHour + picked)}, ${total} Wh`;
-	};
-	const pick = (index: number) => {
-		if (index === picked) return;
-		bars[picked]?.classList.remove("is-picked");
-		picked = index;
-		bars[picked]?.classList.add("is-picked");
-		plot.classList.toggle("has-pick", picked >= 0);
-		show();
-	};
-	const barAt = (e: PointerEvent) => {
-		const box = plot.getBoundingClientRect();
-		return Math.min(bars.length - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * bars.length)));
-	};
-
-	rows.addEventListener("click", () => {
-		shares = !shares;
-		rows.setAttribute("aria-pressed", String(shares));
-		show();
-	});
-	plot.addEventListener("pointermove", (e) => e.pointerType === "mouse" && pick(barAt(e)), { passive: true });
-	plot.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && pick(-1), { passive: true });
-	plot.addEventListener("click", (e) => {
-		const event = e as PointerEvent;
-		if (event.pointerType === "mouse") return;
-		const index = barAt(event);
-		pick(index === picked ? -1 : index);
-	});
-</script>
+</div>
 
 <style>
+	.en-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 28px;
+		margin-top: 32px;
+	}
+	.en-column {
+		display: grid;
+		align-content: space-between;
+		gap: 28px;
+		min-width: 0;
+	}
+	.en-energy {
+		--plot: 330px;
+	}
+	.en-power {
+		--plot: 228px;
+	}
 	.en-total {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		font-family: var(--lg-font-display);
-		font-size: 28px;
-		line-height: 34px;
+		font-size: 30px;
+		line-height: 36px;
 		letter-spacing: -0.02em;
 	}
 	.en-total span {
 		color: var(--fl-battery);
 	}
-	.en-chart {
-		position: relative;
-		height: 210px;
-		margin: 14px 0 36px;
+	dl {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin: 10px 0 0;
 	}
-	.en-axis {
-		position: absolute;
-		left: 34px;
-		right: 0;
-		border-top: 1px solid rgba(255, 255, 255, 0.1);
-	}
-	.en-axis i,
-	.en-mark i {
-		position: absolute;
-		font-size: 11px;
-		line-height: 14px;
-		font-style: normal;
+	dt {
 		color: var(--fl-dim);
-		white-space: nowrap;
 	}
-	.en-axis i {
-		right: calc(100% + 8px);
-		top: -8px;
+	dd {
+		margin: 0;
+		font-weight: 600;
 	}
-	.en-plot {
-		position: absolute;
-		inset: 0 0 0 34px;
-		display: flex;
-	}
-	.en-mark {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		border-left: 1px solid rgba(255, 255, 255, 0.08);
-	}
-	.en-mark i {
-		top: calc(100% + 8px);
-		left: 0;
-	}
-	.en-bar {
-		position: relative;
-		display: flex;
-		flex: 1;
-		flex-direction: column-reverse;
-		padding: 0 clamp(1px, 0.2vw, 2px);
-	}
-	.en-bar i {
-		flex: none;
-	}
-	.has-pick .en-bar:not(.is-picked) {
-		opacity: 0.4;
-	}
-	.en-rows {
-		display: block;
-		width: calc(100% + 16px);
-		margin: 0 -8px;
-		padding: 4px 8px;
-		border: 0;
-		border-radius: 8px;
-		background: none;
-		color: inherit;
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
-		touch-action: manipulation;
-	}
-	@media (hover: hover) {
-		.en-rows:hover {
-			background: rgba(255, 255, 255, 0.05);
+	@media (max-width: 799px) {
+		.en-grid {
+			grid-template-columns: minmax(0, 1fr);
 		}
-	}
-	.en-rows:active {
-		background: rgba(255, 255, 255, 0.08);
-	}
-	.en-row {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 5px 0;
-	}
-	.en-row > i {
-		flex: none;
-		width: 10px;
-		height: 10px;
-		border-radius: 2px;
-	}
-	.en-row em {
-		font-style: normal;
-		color: var(--fl-caution);
-	}
-	.en-value {
-		margin-left: auto;
-		white-space: nowrap;
-	}
-	.en-hint {
-		margin: 8px 0 0;
-		font-size: 12px;
-		line-height: 18px;
+		.en-column {
+			display: contents;
+		}
+		.en-energy {
+			--plot: 210px;
+		}
+		.en-power {
+			--plot: 160px;
+			order: 1;
+		}
 	}
 </style>

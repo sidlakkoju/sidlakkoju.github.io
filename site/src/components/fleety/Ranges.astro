@@ -1,0 +1,42 @@
+---
+interface Props {
+	ranges: string[];
+	current: string;
+	label: string;
+}
+const { ranges, current, label } = Astro.props;
+---
+
+<div class="rg" role="group" aria-label={label}>
+	{ranges.map((r) => <button type="button" data-pick-range={r} aria-pressed={r === current ? "true" : "false"}>{r[0].toUpperCase() + r.slice(1)}</button>)}
+</div>
+
+<style>
+	.rg {
+		display: flex;
+		padding: 3px;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.1);
+	}
+	.rg button {
+		position: relative;
+		flex: 1;
+		min-height: 32px;
+		padding: 0 6px;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: var(--fl-text);
+		font: 500 14px/20px var(--lg-font-text);
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+	.rg button::after {
+		content: "";
+		position: absolute;
+		inset: -6px 0;
+	}
+	.rg button[aria-pressed="true"] {
+		background: rgba(255, 255, 255, 0.24);
+	}
+</style>

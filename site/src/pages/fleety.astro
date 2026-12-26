@@ -6,9 +6,12 @@ import Panel from "../components/fleety/Panel.astro";
 import Meter from "../components/fleety/Meter.astro";
 import DeviceCard from "../components/fleety/DeviceCard.astro";
 import EnergyPanel from "../components/fleety/EnergyPanel.astro";
+import Chart from "../components/fleety/Chart.astro";
+import Ranges from "../components/fleety/Ranges.astro";
+import Fact from "../components/fleety/Fact.astro";
 import "../styles/fleety.css";
 import { name, siteUrl, socialIcons } from "../data/site";
-import { betaOpen, desktops, facts, intro, links, phones, plans, steps } from "../data/fleety";
+import { betaOpen, desktops, downloads, facts, intro, links, phones, plans, steps } from "../data/fleety";
 import { ramp } from "../scripts/fleety/ramp";
 
 const url = new URL("/fleety/", siteUrl).href;
@@ -89,58 +92,55 @@ const structuredData = {
 					style="view-transition-name: project-fleety"
 				/>
 				<h1 id="fl-title">{intro.title}</h1>
-				<p class="fl-lede">{intro.lede}</p>
+				<p class="fl-lede">{intro.slogan}</p>
 				<div class="fl-ctas">
-					<a class:list={["fl-button", { "fl-button--primary": !betaOpen }]} href={links.github} target="_blank" rel="noopener noreferrer">
+					<button type="button" class="fl-button fl-button--primary" aria-haspopup="dialog" data-download-open>
+						<Icon name="download" />
+						Download
+					</button>
+					<a class="fl-button" href={links.github} target="_blank" rel="noopener noreferrer">
 						<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={github.path} /></svg>
 						GitHub
 					</a>
-					<a class:list={["fl-button", { "fl-button--primary": betaOpen }]} href={links.testflight} target="_blank" rel="noopener noreferrer">
-						{intro.testflight}
-					</a>
 				</div>
-				<p class="fl-caption">{intro.caption}</p>
 			</div>
 			<div class="fl-live">
 				<DeviceCard kind="desktop" system="Arch Linux · up 13d 0h" disk={{ used: 43, free: "529 GiB" }} today="861 Wh · $0.26" />
 				<DeviceCard kind="laptop" system="macOS 27.2 · up 2d 4h" disk={{ used: 62, free: "173 GiB" }} battery={64} today="94 Wh · $0.03" />
-				<p class="fl-caption">Two made-up machines, drawn the way the app draws them.</p>
 			</div>
 		</section>
 
-		<section class="fl-split" aria-labelledby="fl-energy">
-			<div class="fl-copy">
-				<h2 id="fl-energy">What it draws, and what that costs</h2>
-				<p>Each machine logs its power every 15 seconds. The app charts the last day, week, month or year, and works out the cost from your price per kWh.</p>
-				<p>
-					Part of it is measured and part is estimated, and the app marks which is which. On Linux it measures the CPU and NVIDIA GPUs. On a Mac it measures the whole computer.
-					<a href={links.accuracy} target="_blank" rel="noopener noreferrer">How accurate is it?</a>
-				</p>
-			</div>
+		<section class="fl-section fl-energy" aria-label="Energy and power">
 			<EnergyPanel />
 		</section>
 
-		<section class="fl-split fl-split--flip" aria-labelledby="fl-ai">
-			<div class="fl-copy">
-				<h2 id="fl-ai">What's left of your AI plans</h2>
-				<p>See how much of your Claude, Codex and Grok Build limits is left, when each one resets, and how many tokens you used per provider and model.</p>
-				<p>It is off until you turn it on. Your AI logins stay on the machine they are on, and go only to the provider they belong to.</p>
-			</div>
+		<section class="fl-section" aria-labelledby="fl-ai" data-charts>
+			<h2 id="fl-ai">What's left of your AI plans</h2>
 			<div class="fl-plans">
 				{
 					plans.map((p) => (
-						<Panel title={p.name} note={p.plan} color={p.color}>
-							{p.limits.map((l) => (
-								<div class="fl-limit">
-									<div><span>{l.name}</span><b>{l.left}% left</b></div>
-									<Meter value={l.left} color={ramp(1 - l.left / 100)} />
-									<div class="fl-dim">resets in {l.resets}</div>
+						<Panel title={p.name} note={p.plan} color={p.color} data-panel class={p.chart ? "fl-plan--wide" : undefined}>
+							<div class="fl-limits">
+								{p.limits.map((l) => (
+									<div class="fl-limit">
+										<div><span>{l.name}</span><b>{l.left}% left</b></div>
+										<Meter value={l.left} color={ramp(1 - l.left / 100)} />
+										<div class="fl-dim">resets in {l.resets}</div>
+									</div>
+								))}
+							</div>
+							{p.chart && (
+								<div class="fl-over">
+									<div class="fl-over__head"><h4>Limit left over time</h4><span class="fl-dim" data-over-note>now</span></div>
+									<Chart name="limits" range="week" label="Claude limits left over time" note="[data-over-note]" />
+									<Ranges ranges={["day", "week", "month"]} current="week" label="Range of the limits chart" />
 								</div>
-							))}
+							)}
 						</Panel>
 					))
 				}
 			</div>
+			<p class="fl-caption">Works with Claude, Codex and Grok Build. Off until you turn it on.</p>
 		</section>
 
 		<section class="fl-section" aria-labelledby="fl-apps">
@@ -164,20 +164,20 @@ const structuredData = {
 					))
 				}
 			</div>
-			<p class="fl-caption">The data in these screenshots is made up.</p>
+			<p class="fl-caption">All the data on this page is made up.</p>
 		</section>
 
 		<section class="fl-section" aria-labelledby="fl-how">
 			<h2 id="fl-how">Straight from your machines to you</h2>
-			<ul class="fl-facts" role="list">
-				{facts.map((f) => <li><h3>{f.title}</h3><p>{f.text}</p></li>)}
-			</ul>
+			<div class="fl-facts">
+				{facts.map((f) => <Fact {...f} />)}
+			</div>
 			<p class="fl-more"><a href={links.security} target="_blank" rel="noopener noreferrer">More about security</a></p>
 		</section>
 
 		<section class="fl-section" aria-labelledby="fl-setup">
 			<h2 id="fl-setup">Set up a machine</h2>
-			<p class="fl-need">You need Tailscale on the machine and on your phone, plus Go 1.21 or later and Git on the machine. On Linux, power readings take one extra command with sudo, which is in the full guide.</p>
+			<p class="fl-need">Needs Tailscale on both ends, plus Go 1.21 and Git on the machine.</p>
 			<Panel title="setup" note="Linux and macOS" color="var(--fl-good)">
 				<ol class="fl-steps" role="list">
 					{
@@ -218,9 +218,35 @@ const structuredData = {
 		</nav>
 		<p>{name} · <a class="lg-hit" href="/" data-back>sidlakkoju.github.io</a></p>
 	</footer>
+
+	<dialog class="fl-dialog" tabindex="-1" aria-labelledby="fl-download-title" data-download>
+		<div class="fl-dialog__body">
+			<header>
+				<h2 id="fl-download-title">Download</h2>
+				<form method="dialog"><button aria-label="Close"><Icon name="close" size={18} /></button></form>
+			</header>
+			<ul role="list">
+				{
+					downloads.map((d) => (
+						<li>
+							<span><b>{d.name}</b><small>{d.detail}</small></span>
+							{d.ready ? (
+								<a class="fl-button" href={d.href} download={d.file ? "" : undefined} target={d.file ? undefined : "_blank"} rel="noopener noreferrer">{d.action}</a>
+							) : (
+								<span class="fl-dim">{d.waiting}</span>
+							)}
+						</li>
+					))
+				}
+			</ul>
+			{!betaOpen && <p class="fl-caption">TestFlight opens to new testers once Apple approves the beta.</p>}
+		</div>
+	</dialog>
 </BaseLayout>
 
 <script>
+	import { initBackLinks } from "../scripts/back-links";
+	import { initCharts } from "../scripts/fleety/interact";
 	import { START, graphPath, readingAt, type Kind } from "../scripts/fleety/readings";
 
 	const cards = [...document.querySelectorAll<HTMLElement>("[data-device]")].map((el) => ({
@@ -274,21 +300,18 @@ const structuredData = {
 		});
 	}
 
-	const fromHome = (() => {
-		try {
-			const ref = new URL(document.referrer);
-			return ref.origin === location.origin && ref.pathname === "/" && history.length > 1;
-		} catch {
-			return false;
-		}
-	})();
-	for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-back]")) {
-		link.addEventListener("click", (e) => {
-			if (!fromHome || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-			e.preventDefault();
-			history.back();
-		});
-	}
+	initBackLinks();
+	initCharts();
+
+	const facts = document.querySelector<HTMLElement>(".fl-facts")!;
+	new IntersectionObserver(([entry]) => facts.classList.toggle("is-playing", entry.isIntersecting)).observe(facts);
+
+	const dialog = document.querySelector<HTMLDialogElement>("[data-download]")!;
+	document.querySelector("[data-download-open]")!.addEventListener("click", () => {
+		dialog.showModal();
+		dialog.focus();
+	});
+	dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
 
 	const icon = document.querySelector<HTMLElement>("[data-morph]");
 	window.addEventListener("pageswap", (e) => {

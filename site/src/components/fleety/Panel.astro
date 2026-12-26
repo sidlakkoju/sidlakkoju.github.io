@@ -13,7 +13,7 @@ const { title, note, color = "var(--fl-dim)", heading: Heading = "h3", class: cl
 <div class:list={["fl-panel", className]} style={`--c: ${color}`} {...rest}>
 	<div class="fl-panel__bar">
 		<Heading class="fl-panel__title">{title}</Heading>
-		{note && <span class="fl-panel__note" data-note>{note}</span>}
+		{note !== undefined && <span class="fl-panel__note" data-note>{note}</span>}
 	</div>
 	<slot />
 </div>

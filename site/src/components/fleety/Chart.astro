@@ -1,0 +1,44 @@
+---
+import { noteText, plotMarkup, rowTexts, type Range } from "../../scripts/fleety/charts";
+import { charts, type ChartName } from "../../scripts/fleety/history";
+
+interface Props {
+	name: ChartName;
+	range: Range;
+	label: string;
+	note?: string;
+	shares?: boolean;
+}
+const { name, range, label, note = "[data-note]", shares = false } = Astro.props;
+const chart = charts[name](range);
+const values = rowTexts(chart, -1, false);
+const Rows = shares ? "button" : "div";
+---
+
+<div class="ch" data-chart={name} data-range={range} data-note={note}>
+	<div class="ch-frame">
+		<div
+			class:list={["ch-plot", `ch-plot--${chart.kind}`]}
+			tabindex="0"
+			role="slider"
+			aria-label={label}
+			aria-valuemin="0"
+			aria-valuemax={chart.points.length - 1}
+			aria-valuenow="0"
+			aria-valuetext={noteText(chart, -1)}
+			data-plot
+			set:html={plotMarkup(chart)}
+		/>
+	</div>
+	<Rows class="ch-rows" type={shares ? "button" : undefined} aria-pressed={shares ? "false" : undefined} title={shares ? "Switch between amounts and percentages" : undefined} data-rows>
+		{
+			chart.tracks.map((t, i) => (
+				<span class="ch-row">
+					<i class:list={["ch-key", { "ch-key--dashed": t.dashed }]} style={`--k: ${t.color}${t.estimated ? "; opacity: .6" : ""}`} />
+					<span>{t.name}{t.estimated && <em> est.</em>}</span>
+					<span class="ch-value" data-value>{values[i]}</span>
+				</span>
+			))
+		}
+	</Rows>
+</div>
