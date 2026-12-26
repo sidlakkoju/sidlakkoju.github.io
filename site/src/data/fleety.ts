@@ -18,7 +18,7 @@ export const betaOpen = false;
 
 export const intro = {
 	title: "Fleety",
-	slogan: "btop but for your fleet",
+	slogan: "btop but for your tailscale fleet",
 };
 
 export const energy = {
