@@ -18,6 +18,8 @@ h1,h2,p{margin:0}
 .scroll{position:relative;height:100%;overflow:hidden auto;scrollbar-width:none;outline:none}
 .scroll::-webkit-scrollbar{display:none}
 .story{height:152cqh;position:relative;z-index:2}
+.home{position:absolute;z-index:3;top:max(28px,calc(var(--lg-safe-top) + 12px));left:max(24px,var(--lg-safe-left),calc(50cqw - 600px));padding:0 16px 0 12px;background-color:var(--lg-glass-fill);box-shadow:var(--lg-hairline)}
+@media(max-width:699px){.home{top:max(16px,calc(var(--lg-safe-top) + 10px));left:max(20px,var(--lg-safe-left))}}
 .stage{position:sticky;top:0;height:100cqh;isolation:isolate;--w:min(74cqw,124cqh,1480px);--action:79%;--label:62%;--hero:41.5%;--rise:-9.5cqh}
 .hang{position:absolute;inset:0;pointer-events:none}
 .hang{isolation:isolate;background:radial-gradient(ellipse 57% 40% at 50% 43%,#30343c 0%,#111419 42%,#040507 75%,#000 100%)}
