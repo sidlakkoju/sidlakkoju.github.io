@@ -6,15 +6,66 @@ import Icon from "../../components/Icon.astro";
 import { name, siteUrl } from "../../data/site";
 import "../../styles/roadster.css";
 
-const title = "Roadster Racing";
+const game = "Roadster Racing";
+const title = `${game}: Free Racing Game for Browser, Mac & PC`;
 const url = new URL("/roadster-racing/", siteUrl).href;
-const description = "Race through rain, launch the Roadster into a kickflip and steer with your iPhone. Play on the web or download for Mac, Windows and Linux.";
-const release = "https://github.com/sidlakkoju/roadster-racing/releases/download/desktop/Roadster-Racing-";
+const description = "Roadster Racing is a free racing game for your browser, Mac, Windows and Linux. Race AI drivers through rain, kickflip a Roadster and steer with your iPhone.";
+const repo = "https://github.com/sidlakkoju/roadster-racing";
+const release = repo + "/releases/download/desktop/Roadster-Racing-";
+const releasePage = repo + "/releases/tag/desktop";
+const guide = repo + "/blob/main/docs/PLAYING.md";
 const platforms = [
 	["Mac", "macOS", "macOS 14+ · Universal"],
 	["Windows", "Windows-x86_64", "x86-64"],
 	["Linux", "Linux-x86_64", "x86-64"],
 ];
+const image = new URL("og.jpg", url).href;
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "WebPage",
+			"@id": url + "#webpage",
+			url,
+			name: title,
+			description,
+			inLanguage: "en",
+			isPartOf: { "@id": siteUrl + "#website" },
+			primaryImageOfPage: { "@type": "ImageObject", url: image, width: 1200, height: 630 },
+			breadcrumb: { "@id": url + "#breadcrumb" },
+			mainEntity: { "@id": url + "#game" },
+		},
+		{
+			"@type": ["VideoGame", "SoftwareApplication"],
+			"@id": url + "#game",
+			name: game,
+			url,
+			description,
+			image,
+			screenshot: ["velocity", "pour", "roll"].map((shot) => new URL(`assets/${shot}.webp`, url).href),
+			genre: ["Racing", "Simulation"],
+			applicationCategory: "GameApplication",
+			operatingSystem: "Web browser, macOS 14+, Windows, Linux",
+			gamePlatform: ["Web browser", ...platforms.map(([label]) => label)],
+			playMode: ["SinglePlayer", "MultiPlayer"],
+			inLanguage: "en",
+			isAccessibleForFree: true,
+			offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url },
+			downloadUrl: releasePage,
+			softwareHelp: { "@type": "CreativeWork", url: guide },
+			sameAs: repo,
+			author: { "@type": "Person", "@id": siteUrl + "#person", name, url: siteUrl },
+		},
+		{
+			"@type": "BreadcrumbList",
+			"@id": url + "#breadcrumb",
+			itemListElement: [
+				{ "@type": "ListItem", position: 1, name, item: siteUrl },
+				{ "@type": "ListItem", position: 2, name: game, item: url },
+			],
+		},
+	],
+};
 ---
 <BaseLayout
 	title={title}
@@ -26,21 +77,13 @@ const platforms = [
 		{ rel: "icon", href: "/roadster-racing/icon-64.png", type: "image/png", sizes: "64x64" },
 		{ rel: "apple-touch-icon", href: "/roadster-racing/icon-192.png" },
 	]}
-	structuredData={{
-		"@context": "https://schema.org",
-		"@type": "VideoGame",
-		name: title,
-		url,
-		description,
-		genre: "Racing",
-		author: { "@id": siteUrl + "#person" },
-		gamePlatform: ["Web browser", ...platforms.map(([label]) => label)],
-		image: new URL("og.jpg", url).href,
-	}}
+	structuredData={structuredData}
+
 >
 	<Fragment slot="head">
-		<link rel="preload" as="font" href="/roadster-racing/assets/RoadsterDisplay.ttf" type="font/ttf" crossorigin />
-		<link rel="preload" as="image" href="/roadster-racing/assets/roadster.webp" fetchpriority="high" />
+		<link rel="preload" as="font" href="/roadster-racing/assets/RoadsterDisplay.woff2" type="font/woff2" crossorigin />
+		<link rel="preload" as="image" href="/roadster-racing/assets/roadster-2400.webp" media="(max-width: 699px)" fetchpriority="high" />
+		<link rel="preload" as="image" href="/roadster-racing/assets/roadster.webp" media="(min-width: 699.02px)" fetchpriority="high" />
 		<script is:inline>
 			addEventListener("pageswap", (event) => {
 				if (!event.viewTransition) return;
@@ -87,7 +130,10 @@ const platforms = [
               </defs>
               <g class="vapor"><use href="#spray" x="81.203" y="249.901"/><use href="#spray" x="677.18" y="257.127"/></g>
             </svg>
-            <img class="silver" style={{backgroundImage: `url(${starter})`}} src="/roadster-racing/assets/roadster.webp" alt="A silver Roadster hovering in the dark" fetchpriority="high" width="4800" height="1600" draggable="false">
+            <picture>
+              <source media="(max-width: 699px)" srcset="/roadster-racing/assets/roadster-2400.webp">
+              <img class="silver" style={{backgroundImage: `url(${starter})`}} src="/roadster-racing/assets/roadster.webp" alt="A silver Roadster hovering in the dark" fetchpriority="high" width="4800" height="1600" draggable="false">
+            </picture>
             <svg viewBox="0 0 1000 333.33" class="link-jets" aria-hidden="true">
               <defs>
                 <linearGradient id="throat">
@@ -262,6 +308,17 @@ const platforms = [
         <RaceActions />
       </div>
     </div>
+  </section>
+  <section class="about" aria-labelledby="about">
+    <h2 id="about">About Roadster Racing</h2>
+    <p>Roadster Racing is a free racing simulator you can play in your browser or download for Mac, Windows and Linux. Pick the Roadster, a Porsche 911 GT3 RS or a boxy Classic, then race up to 11 AI drivers in the dry or the rain.</p>
+    <p>Draw your own track, race friends in split screen, rewind your mistakes and fly the Roadster on its cold-gas thrusters. Drive with a keyboard, or tilt your phone to steer.</p>
+    <nav aria-label="Roadster Racing links">
+      <a href={guide}>How to play</a>
+      <a href={releasePage}>Roadster Racing downloads</a>
+      <a href={repo}>Code on GitHub</a>
+    </nav>
+    <p>Made by <a href="/">{name}</a></p>
   </section>
 </div>
 </main>

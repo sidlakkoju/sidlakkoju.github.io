@@ -1,6 +1,6 @@
-@font-face{font-family:'Roadster Display';src:url(/roadster-racing/assets/RoadsterDisplay.ttf) format('truetype');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'JetBrains Mono';src:url(/roadster-racing/assets/JetBrainsMono.ttf) format('truetype');font-weight:100 800;font-display:swap}
-@font-face{font-family:'Inter Tight';src:url(/roadster-racing/assets/InterTight.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Roadster Display';src:url(/roadster-racing/assets/RoadsterDisplay.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(/roadster-racing/assets/JetBrainsMono.woff2) format('woff2');font-weight:100 800;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(/roadster-racing/assets/InterTight.woff2) format('woff2');font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;background:black;color:#fff8e9;font-family:'Inter Tight',system-ui,sans-serif}
 .show{position:relative;width:100%;height:100vh;height:100dvh;container-type:size;background:#000;color:#fff8e9;--ink:#0c0d11;--paper:#fff8e9}
@@ -141,6 +141,13 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
 @media(prefers-reduced-motion:reduce){
  .drive{height:100cqh}
 }
+.about{display:grid;justify-items:center;gap:1.1em;padding:clamp(64px,12cqh,120px) max(24px,var(--lg-safe-left)) max(56px,calc(var(--lg-safe-bottom) + 32px));background:#000;color:#b0b0b0;text-align:center;font-size:clamp(15px,1.22cqw,19px);line-height:1.55}
+.about h2{color:var(--paper);font:700 1.6em/1.1 'Roadster Display','Inter Tight',sans-serif;text-transform:uppercase}
+.about p{max-width:38em;text-wrap:pretty}
+.about nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.6em}
+.about a{color:var(--paper);text-decoration:underline;text-decoration-color:#fff6;text-underline-offset:.25em}
+.about nav a{display:inline-flex;align-items:center;min-height:44px}
+.about a:hover{color:#ffb000}
 .sequence{position:absolute;top:0;left:0;width:600%;height:600%;max-width:none;pointer-events:none}
 
 .air{view-transition-name:project-roadster-racing}

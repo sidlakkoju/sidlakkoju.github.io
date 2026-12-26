@@ -15,6 +15,27 @@ for (const [, src] of page.matchAll(/<script[^>]* src="([^"]+)"/g)) {
 	assert.ok(statSync(resolve(dist, "." + src)).size > 0);
 }
 
+const url = "https://sidlakkoju.github.io/roadster-racing/";
+const [, title] = page.match(/<title>([^<]+)<\/title>/);
+assert.ok(title.startsWith("Roadster Racing") && title.length <= 65, title);
+const [, description] = page.match(/<meta name="description" content="([^"]+)"/);
+assert.ok(description.startsWith("Roadster Racing") && description.length <= 160, description);
+assert.ok(page.includes('<link rel="canonical" href="' + url + '">'));
+assert.doesNotMatch(page, /<meta name="robots" content="[^"]*noindex/);
+assert.equal(page.match(/<h1[\s>]/g).length, 1);
+for (const [, path] of page.matchAll(/(?:href|src|srcset|poster|data-src|data-apex)="(\/roadster-racing\/(?!play\/)[^"]+)"/g)) {
+	assert.ok(statSync(resolve(dist, "." + path)).size > 0, path);
+}
+const [, json] = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+const game = JSON.parse(json)["@graph"].find((item) => item["@type"].includes("VideoGame"));
+assert.equal(game.name, "Roadster Racing");
+for (const image of [game.image, ...game.screenshot]) {
+	assert.ok(statSync(resolve(dist, "." + new URL(image).pathname)).size > 0, image);
+}
+assert.ok(readFileSync(resolve(dist, "sitemap.xml"), "utf8").includes("<loc>" + url + "</loc>"));
+assert.match(readFileSync(resolve(dist, "robots.txt"), "utf8"), /^Sitemap: https:\/\/sidlakkoju\.github\.io\/sitemap\.xml$/m);
+assert.match(readFileSync(resolve(dist, "index.html"), "utf8"), /<a[^>]* href="\/roadster-racing\/"/);
+
 const legacy = readFileSync(resolve(dist, "phone-racer/index.html"), "utf8");
 const [, script] = legacy.match(/<script>([\s\S]*?)<\/script>/);
 function visit(suffix, { embedded = false, standalone = false, browser = true } = {}) {
@@ -37,4 +58,4 @@ for (const suffix of ["?touch=1", "#race", "?signal=wss%3A%2F%2Fexample.org#pair
 	assert.equal(visit("index.html" + suffix), play + suffix);
 }
 assert.equal(visit("index.html"), play);
-console.log("Roadster links, script paths and legacy redirects passed");
+console.log("Roadster SEO tags, links, script paths and legacy redirects passed");
