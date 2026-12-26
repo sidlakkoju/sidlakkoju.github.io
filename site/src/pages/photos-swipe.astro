@@ -64,9 +64,6 @@ const structuredData = {
 		<div class="ps-bg" aria-hidden="true">
 			<span class="wash wash--blue"></span>
 			<span class="wash wash--cyan"></span>
-			<span class="orb orb--silver"></span>
-			<span class="orb orb--blue"></span>
-			<span class="orb orb--cyan"></span>
 		</div>
 
 		<header class="ps-nav">
@@ -185,7 +182,6 @@ const structuredData = {
 		min-height: 100vh;
 	}
 
-	/* ---- Background: color washes and a few static glossy orbs ---- */
 	.ps-bg {
 		position: absolute;
 		inset: 0;
@@ -241,34 +237,6 @@ const structuredData = {
 			rgba(40, 150, 170, 0.002) 83%,
 			rgba(40, 150, 170, 0) 92%
 		);
-	}
-	.orb {
-		position: absolute;
-		border-radius: 50%;
-	}
-	.orb--silver {
-		left: calc(50% - 645px);
-		top: 105px;
-		width: 90px;
-		height: 90px;
-		background: radial-gradient(circle at 35% 30%, #fff 0, #e9edf4 22%, #a9b0bf 62%, #5d6371 100%);
-		box-shadow: 0 0 36px rgba(220, 225, 234, 0.35);
-	}
-	.orb--blue {
-		left: calc(50% + 570px);
-		top: 960px;
-		width: 100px;
-		height: 100px;
-		background: radial-gradient(circle at 35% 30%, #a9b8ff 0, #4a64ff 25%, #2f4bff 55%, #1626a8 100%);
-		box-shadow: 0 0 44px rgba(47, 75, 255, 0.55);
-	}
-	.orb--cyan {
-		left: calc(50% - 669px);
-		top: 1461px;
-		width: 77px;
-		height: 77px;
-		background: radial-gradient(circle at 35% 30%, #e6fbff 0, #8ce6f8 22%, #5bd6f2 52%, #1f8fb0 100%);
-		box-shadow: 0 0 40px rgba(91, 214, 242, 0.5);
 	}
 
 	/* ---- Layout ---- */
@@ -529,25 +497,6 @@ const structuredData = {
 				rgba(40, 150, 170, 0.001) 83%,
 				rgba(40, 150, 170, 0) 92%
 			);
-		}
-		/* Peeking in at the right edge beside the app icon, the one spot in
-		   the hero with no content (it used to overlap the demo card). */
-		.orb--silver {
-			left: calc(100% - 40px);
-			top: 108px;
-			width: 60px;
-			height: 60px;
-		}
-		.orb--blue {
-			display: none;
-		}
-		/* Down by the footer, clear of the How it works diagram. */
-		.orb--cyan {
-			left: -22px;
-			top: auto;
-			bottom: 72px;
-			width: 60px;
-			height: 60px;
 		}
 	}
 	@media (max-width: 380px) {
