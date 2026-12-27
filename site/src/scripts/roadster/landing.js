@@ -1,4 +1,5 @@
 import { controllerScene } from './chase.js'
+import { reelStops, stillsReel } from './reel.js'
 import { createCar } from './car.js'
 import { startExhaust } from './thrust.js'
 
@@ -9,9 +10,12 @@ const air = one('.air')
 const drive = one('.drive')
 const scene = {one, spot, reduced, liftAt, position: () => scrollScreens}
 const demo = controllerScene(scene)
+const gallery = one('.gallery')
+const reel = stillsReel(scene)
+const rig = one('.rig')
 const shots = [...document.querySelectorAll('.shot')]
 const picker = one('dialog')
-let bounds, stops, distance, limit, height, start, scrollScreens=0
+let stops, distance, limit, height, start, reelStart, prepared=false, scrollScreens=0
 function liftAt(s){
   return 1 - (1-Math.min(1,s/.4032))**3
 }
@@ -20,31 +24,35 @@ function sync(){
   scrollScreens=y/height
   if(!reduced.matches){
     air.style.transform='translateY(calc(var(--rise) * '+liftAt(scrollScreens)+'))'
-    for(const {img,top,bottom} of bounds){
-      const offset=Math.max(0,y-top)-Math.max(0,bottom-y-height)
-      if(y<bottom && y+height>top)img.style.transform='translate3d(0,'+offset*.18+'px,0)'
-    }
+    rig.style.opacity=1-.7*Math.min(1,Math.max(0,(y-distance)/(height*.6)))
   }
+  if(y>0 && !prepared){
+    prepared=true
+    reel.prepare()
+  }
+  reel.setPosition((y-reelStart)/height)
   if(y>0 && y+height*3.2>=start)demo.prepare()
-  demo.setProgress((y-start)/Math.max(1,distance-start))
+  demo.setProgress((y-start)/height)
   let at=0
   while(at<stops.length-1 && y>=(at===0?height*.08:(stops[at]+stops[at+1])/2))at++
   if (+spot.dataset.at !== at)spot.dataset.at=at
 }
 function measure(){
   height=Math.max(1,spot.clientHeight)
-  start=drive.offsetTop
-  distance=Math.max(1,start+drive.offsetHeight-height)
+  reelStart=gallery.offsetTop
+  start=drive.offsetTop+(reduced.matches?0:height*.5)
+  distance=Math.max(1,drive.offsetTop+drive.offsetHeight-height)
   limit=Math.max(distance,spot.scrollHeight-height)
-  bounds=shots.map(frame=>({img:frame.querySelector('img'),top:frame.offsetTop,bottom:frame.offsetTop+frame.offsetHeight}))
-  stops=[0,.52*height,...bounds.map(({top,bottom},i)=>i ? (top+bottom-height)/2 : top)]
-  if(!reduced.matches)stops.push(start,start+.69*(distance-start))
-  stops.push(distance)
+  const stills=reduced.matches
+    ? shots.map((frame,i)=>i ? frame.offsetTop+(frame.offsetHeight-height)/2 : frame.offsetTop)
+    : reelStops.map(at=>reelStart+at*height)
+  stops=[0,.52*height,...stills,...demo.stops().map(at=>start+at*height)]
   if(limit>distance)stops.push(limit)
   if(reduced.matches){
     air.style.removeProperty('transform')
-    for(const {img} of bounds)img.style.removeProperty('transform')
+    rig.style.removeProperty('opacity')
   }
+  reel.resize(spot.clientWidth,height)
   demo.resize()
   sync()
 }
