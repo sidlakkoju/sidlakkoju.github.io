@@ -30,49 +30,86 @@ const driving = [
   [8,0,100],[8.4,0,100],[8.6,0,100],[8.7,0,100],[8.8,0,100],[8.8,0,100],
   [8.7,0,100],[8.7,0,100],[8.6,0,100],[8.5,0,100],[8.4,0,100],[8.3,0,100]
 ]
-export function controllerScene({one, reduced, spot}){
-  const film=one('.display video')
-  const laptop=one('.laptop')
-  const notch=one('.notch')
-  const phone=one('.handset')
-  const finish=one('.finish')
-  const text=one('.angle-value')
-  const indicator=one('.angle-dot')
-  const brake=one('.brake-bar'),gas=one('.gas-bar')
-  const brakeText=one('.brake-value'),gasText=one('.gas-value'),gasLabel=one('.gas-label')
-  const poster=film.poster
-  const limit=v=>Math.min(1,Math.max(0,v))
-  const mix=(a,b,v)=>a+(b-a)*v
-  function smooth(lo,hi,t){
-    const v=limit((t-lo)/(hi-lo))
-    return v*v*(3-2*v)
-  }
-  let target=-.455,t=-.455,frame=0,raf=0,started=false,last=0
-  let strip
-  let w,h,spread,full,phoneWidth,finalWidth,restWidth,stack
+const duet = {
+  one:[
+    [8.3,0,100],[8.2,0,100],[8.1,0,100],[8,0,100],[7.9,0,100],[7.8,0,100],[7.7,0,100],[7.6,0,100],
+    [7.6,0,100],[7.5,0,100],[7.4,0,100],[7.4,0,100],[7.3,0,100],[7.2,0,100],[7.1,0,100],[7,0,100],
+    [6.8,0,100],[6.7,0,100],[6.4,0,100],[6.2,0,100],[5.9,0,100],[5.6,0,100],[5.2,0,100],[4.2,0,100],
+    [3,0,100],[2,0,100],[1.1,0,100],[0.5,0,100],[0.1,0,100],[-0.3,0,100],[-0.6,0,100],[-0.8,0,100],
+    [-1,0,100],[-1,0,100],[-0.9,0,100],[-0.7,0,100],[-0.4,0,100],[-0.1,0,100],[0.2,0,100],[0.6,0,100],
+    [1.3,0,100],[2.1,0,100],[3,0,100],[4,0,100],[5.1,0,100],[5.4,0,100],[5.7,0,100],[5.9,0,100],
+    [6.1,0,100],[6.2,0,100],[6.3,0,100],[6.3,0,100],[6.2,0,100],[6.1,0,100],[5.9,0,100],[5.6,0,100],
+    [5.2,0,100],[3.9,0,100],[2.4,0,100],[1.1,0,100],[0.1,0,100],[-0.8,0,100],[-2.1,0,100],[-3.6,0,100],
+    [-5.1,0,100],[-5.5,0,100],[-5.8,0,100],[-6,0,100],[-6.1,0,100],[-6.2,0,100],[-6.1,0,100],[-5.9,0,100],
+    [-5.7,0,100],[-5.5,0,100],[-5.2,0,100],[-4.6,0,100],[-3.8,0,100],[-3.1,0,100],[-2.5,0,100],[-2.1,0,100],
+    [-1.8,0,100],[-1.6,0,100],[-1.4,0,100],[-1.4,0,100],[-1.4,0,100],[-1.6,0,100],[-1.8,0,100],[-2.2,0,100],
+    [-2.9,0,100],[-3.9,0,100],[-5.2,0,100],[-5.7,0,100],[-6.4,0,100],[-7.1,0,100],[-7.9,0,99],[-8.7,0,99],
+    [-9.5,0,97],[-10.3,0,95],[-11,0,93],[-11.5,0,90],[-11.9,0,87],[-12.1,0,86],[-12,0,86],[-11.8,0,87],
+    [-11.3,0,90],[-10.6,0,92],[-9.6,0,95],[-8.5,0,97],[-7.3,0,98],[-5.8,0,99],[-2.4,0,100],[0.6,0,100],
+    [4.6,0,100],[6.4,0,100],[7.6,0,100],[8.7,0,99],[9.7,0,99],[10.6,0,98],[11.4,0,97],[12.1,0,95],
+    [12.8,0,93],[13.5,0,90],[14,0,87],[14.5,0,85],[14.8,0,82]
+  ],
+  two:[
+    [6.9,0,100,0],[7.3,0,100,0],[7.5,0,100,0],[7.7,0,100,0],[7.7,0,100,0],[7.8,0,100,0],[7.7,0,100,0],[7.6,0,100,0],
+    [7.5,0,100,0],[7.4,0,99,0],[7.2,0,98,1],[7.1,0,96,1],[6.9,0,93,1],[6.8,0,88,1],[6.6,0,83,1],[6.5,0,78,0],
+    [6.4,0,74,0],[6.3,0,72,0],[6.2,0,72,0],[6,0,74,0],[5.9,0,77,0],[5.7,0,81,0],[5.6,0,85,0],[5.4,0,89,0],
+    [5.3,0,92,0],[5.1,0,94,0],[4.7,0,94,0],[4.2,0,93,0],[3.8,0,90,0],[3.4,0,84,0],[3,0,78,0],[2.7,0,73,0],
+    [2.5,0,69,0],[2.3,0,68,0],[2.2,0,70,0],[2.2,0,73,0],[2.2,0,77,0],[2.4,0,80,0],[2.7,0,81,0],[3.2,0,79,0],
+    [3.8,0,74,0],[4.7,0,67,1],[5.3,0,59,0],[5.6,0,54,0],[6,0,52,0],[6.3,0,54,0],[6.7,0,57,0],[7.1,0,63,0],
+    [7.4,0,69,0],[7.7,0,75,0],[8,0,79,0],[8.3,0,83,0],[8.5,0,84,0],[8.7,0,81,0],[8.8,0,76,0],[8.8,0,69,1],
+    [8.8,0,61,0],[8.8,0,54,0],[8.6,0,50,0],[8.4,0,50,0],[8.2,0,52,0],[7.9,0,56,0],[7.6,0,60,0],[7.2,0,65,0],
+    [6.7,0,69,0],[6.3,0,73,0],[5.8,0,77,0],[5.2,0,80,0],[3.8,0,83,0],[2.3,0,85,0],[1.2,0,87,0],[0.3,0,88,0],
+    [-0.3,0,89,0],[-1,0,89,0],[-1.8,0,88,0],[-2.6,0,87,0],[-3.5,0,83,0],[-4.3,0,77,0],[-5,0,70,0],[-5.3,0,61,0],
+    [-5.4,0,52,0],[-5.6,0,45,0],[-5.7,0,40,0],[-5.9,0,38,0],[-6,0,37,0],[-6.2,0,37,0],[-6.4,0,38,0],[-6.6,0,39,0],
+    [-6.8,0,39,0],[-7,0,39,0],[-7.3,0,38,0],[-7.6,0,37,0],[-7.8,0,36,0],[-8.1,0,34,0],[-8.4,0,31,0],[-8.6,0,29,0],
+    [-8.8,0,27,0],[-8.9,0,25,0],[-9,0,23,0],[-9,0,20,0],[-8.9,0,16,0],[-8.7,0,12,0],[-8.5,0,10,0],[-8.2,0,9,0],
+    [-7.8,0,10,0],[-7.2,0,11,0],[-6.6,0,11,0],[-5.9,0,10,0],[-5.1,0,8,0],[-2.3,0,7,0],[-0.3,0,5,0],[1.4,0,5,0],
+    [4.4,0,7,0],[5.9,0,9,0],[6.9,0,12,0],[7.9,0,15,0],[8.7,0,18,0],[9.6,0,20,0],[10.3,0,23,0],[11,0,25,0],
+    [11.6,0,27,0],[12.1,0,28,0],[12.6,0,30,0],[12.9,0,31,0],[13.1,0,31,0]
+  ]
+}
+const lead = 2.14, encore = 2.7
+const paused = driving.at(-1)
+const clamp = v => Math.min(1,Math.max(0,v))
+const mix = (a,b,v) => a+(b-a)*v
+function smooth(lo,hi,t){
+  const v=clamp((t-lo)/(hi-lo))
+  return v*v*(3-2*v)
+}
+function sample(track,at){
+  const i=Math.floor(at)
+  const next=track[Math.min(i+1,track.length-1)]
+  return track[i].map((a,n)=>mix(a,next[n],at-i))
+}
+function scrubber(film,length,sheet,reduced){
+  let frame=0,started=false,strip
   function showStrip(){
     if(strip || reduced.matches)return
     strip=new Image()
     strip.alt=''
     strip.className='sequence'
-    strip.onload=()=>{film.style.visibility='hidden'}
-    strip.src='/roadster-racing/assets/sequence.webp'
-    film.parentNode.append(strip)
-    seek()
+    const box=document.createElement('div')
+    box.className=film.className
+    strip.onload=()=>{
+      box.style.cssText=film.style.cssText+';overflow:hidden;position:absolute;inset:0'
+      film.replaceWith(box)
+    }
+    strip.src=sheet
+    box.append(strip)
+    result.view=box
+    seek(frame)
   }
-  function seek(){
+  function seek(next){
+    frame=next
     if(strip){
-      const f=Math.round(frame*35/(driving.length-1))
+      const f=Math.round(frame*35/(length-1))
       strip.style.transform='translate('+(-100*(f%6)/6)+'%,'+(-100*Math.floor(f/6)/6)+'%)'
       return
     }
     if(film.readyState<1 || film.seeking || film.error)return
-    const next=(frame+.1)/30
-    if(Math.abs(film.currentTime-next)>.01)film.currentTime=next
+    const time=(frame+.1)/30
+    if(Math.abs(film.currentTime-time)>.01)film.currentTime=time
   }
-  film.addEventListener('error',showStrip)
-  film.addEventListener('loadedmetadata',seek)
-  film.addEventListener('seeked',seek)
   async function prepare(){
     if(started||reduced.matches)return
     started=true
@@ -81,14 +118,25 @@ export function controllerScene({one, reduced, spot}){
     film.preload='auto'
     try{
       const response=await fetch(src)
-      if(!response.ok)throw new Error('Missing chase film')
+      if(!response.ok)throw new Error('Missing film')
       film.src=URL.createObjectURL(await response.blob())
     }catch{
       film.src=src
     }
     film.load()
   }
-  function controls(tilt,b,g){
+  film.addEventListener('error',showStrip)
+  film.addEventListener('loadedmetadata',()=>seek(frame))
+  film.addEventListener('seeked',()=>seek(frame))
+  const result={view:film,seek,prepare}
+  return result
+}
+function handset(phone){
+  const one=s=>phone.querySelector(s)
+  const text=one('.angle-value'),indicator=one('.angle-dot')
+  const brake=one('.brake-bar'),gas=one('.gas-bar'),boost=one('.boost')
+  const brakeText=one('.brake-value'),gasText=one('.gas-value'),gasLabel=one('.gas-label')
+  return {phone,controls([tilt,b,g,push=0]){
     const angle=tilt*Math.PI/90
     indicator.setAttribute('cx',437+65*Math.sin(angle))
     indicator.setAttribute('cy',54-34*Math.cos(angle))
@@ -99,35 +147,107 @@ export function controllerScene({one, reduced, spot}){
     gasLabel.setAttribute('fill',g>10?'#1a1206':'white')
     brake.setAttribute('y',b<.5?388:362-b*2.61)
     gas.setAttribute('y',g<.5?388:362-g*2.61)
+    boost.setAttribute('fill',push>.5?'#ffb000':'#242424')
+  }}
+}
+export function controllerScene({one, reduced, spot}){
+  const film=one('.solo'),pair=one('.duel')
+  const solo=scrubber(film,driving.length,'/roadster-racing/assets/sequence.webp',reduced)
+  const duel=scrubber(pair,duet.one.length,'/roadster-racing/assets/duet-sequence.webp',reduced)
+  const laptop=one('.laptop')
+  const notch=one('.notch')
+  const host=handset(one('.handset')),guest=handset(one('.guest'))
+  const finish=one('.finish')
+  const lines=[...document.querySelectorAll('.lines h2')]
+  const pause=one('.paused'),invite=one('.invite')
+  const card=one('.card'),joined=one('.joined')
+  const finder=one('.finder'),found=one('.found'),aim=one('.aim'),ok=one('.paired')
+  const poster=film.poster,duelPoster=pair.poster
+  const end=1+encore/lead
+  const still=100
+  let target=-.455,t=-.455,raf=0,last=0
+  let w,h,spread,full,phoneWidth,finalWidth,restWidth,stack,pairWidth,duoWidth
+  async function prepare(){
+    await solo.prepare()
+    duel.prepare()
+  }
+  function pose(phone,x,y,scale,turn,lean=2){
+    phone.style.transform='translate3d('+x+'px,'+y+'px,0) perspective('+(phoneWidth*3.6)+'px) rotateZ('+turn+'deg) rotateX('+lean+'deg) scale('+scale+')'
   }
   function draw(){
+    const q=clamp((t-1)*lead/encore)
     const reveal=smooth(.035,.48,t)
     const bring=smooth(.245,.495,t)
     const settle=smooth(.82,.99,t)
     const caption=smooth(.86,.976,t)
+    const split=smooth(.03,.17,q)
+    const scan=smooth(.37,.42,q)
+    const accept=smooth(.43,.47,q)
+    const turn=smooth(.48,.6,q)
+    const resume=smooth(.57,.62,q)
     const first=mix(full,restWidth,reveal)
-    const width=mix(first,finalWidth,settle)
-    const cy=mix(.5,mix(.303+.072*spread,.265+.055*spread,settle),reveal)
+    const width=mix(mix(first,finalWidth,settle),duoWidth,split)
+    const cy=mix(mix(.5,mix(.303+.072*spread,.265+.055*spread,settle),reveal),.29+.035*spread,split)
     const shift=mix(.137,.124,settle)*spread
-    const cx=-h*shift*smooth(.15,.5,t)+full*.039*stack*(1-smooth(-.455,-.12,t))
+    const cx=(-h*shift*smooth(.15,.5,t)+full*.039*stack*(1-smooth(-.455,-.12,t)))*(1-split)
     const x=h*mix(.342,.294,settle)*spread
     const y=h*mix(1.4,mix(.74-.095*spread-.116*stack,.606-.038*spread-.048*stack,settle),bring)
     const time=t<.28 ? .28*(t+.455)/.735 : t
-    const filmT=reduced.matches ? .71 : limit(time/.982)
+    const filmT=reduced.matches&&!q ? .71 : clamp(time/.982)
     const pos=filmT*(driving.length-1)
-    const i=Math.floor(pos)
-    const [angle,b,g]=driving[i].map((a,n)=>mix(a,driving[Math.min(i+1,driving.length-1)][n],pos-i))
-    frame=Math.round(pos)
-    seek()
+    solo.seek(Math.round(pos))
+
+    const played=reduced.matches ? (q?still:0) : clamp((q-.6)/.36)*(duet.one.length-1)
+    duel.seek(Math.round(played))
+    const hands=q ? sample(duet.one,played) : sample(driving,pos)
+    const held=split*(1-resume)
+    const inputs=q ? hands.map((v,i)=>mix(i<3?mix(paused[i],v,split):v,0,held)) : hands
+
     laptop.style.transform='translate3d('+cx+'px,'+cy*h+'px,0) scale('+width/full+')'
     notch.style.opacity=smooth(.15,.245,t)
+    solo.view.style.transform='translate3d('+split*-25+'%,0,0)'
+    duel.view.style.opacity=smooth(.3,.34,q)
+    pause.style.opacity=smooth(.1,.17,q)*(1-resume)
+    invite.style.transform='translate3d('+(1-split)*100+'%,0,0)'
+    invite.style.opacity=q>0 ? 1-smooth(.52,.61,q) : 0
+    card.style.transform='scale('+(.92+.08*smooth(.1,.2,q)-.1*accept)+')'
+    card.style.opacity=smooth(.1,.19,q)*(1-accept)
+    joined.style.opacity=accept*(1-smooth(.56,.6,q))
+    joined.style.transform='scale('+(.9+.1*accept)+')'
+
     const scale=1.23-.23*bring-.1*settle
-    const tilt=angle*bring
-    phone.style.transform='translate3d('+x+'px,'+y+'px,0) perspective('+(phoneWidth*3.6)+'px) rotateZ('+tilt+'deg) rotateX('+(28*(1-bring)+2)+'deg) rotateY('+tilt*.12+'deg) scale('+scale+')'
-    controls(tilt,b,g)
+    const tilt=inputs[0]*bring
+    const half=width*.29
+    const slot=h*(.535+(h<530?.055:.078)*spread)
+    const small=pairWidth/phoneWidth
+    const arc=Math.sin(Math.PI*split)
+    pose(host.phone,mix(x,-half,split),mix(y,slot,split)+h*.045*arc,mix(scale,small,split),tilt,28*(1-bring)+2)
+    host.controls([tilt,inputs[1],inputs[2]])
+
+    const rise=smooth(.18,.33,q)
+    const other=q ? sample(duet.two,played) : [0,0,0,0]
+    const drive=other.map((v,i)=>i===3?v*resume:mix(0,v,resume))
+    const hover=h*(cy+.09+.02*spread)+pairWidth*.12
+    const besides=Math.min(width*.43,w*.5-pairWidth*.27)
+    const guestX=mix(mix(w*.5+pairWidth*.6,besides,rise),half,turn)
+    const guestY=mix(hover+h*.1*(1-rise),slot,turn)-h*.012*Math.sin(Math.PI*clamp((q-.33)/.15))
+    guest.phone.style.opacity=q>.17 ? 1 : 0
+    pose(guest.phone,guestX,guestY,small,mix(90+26*(1-rise),drive[0],turn),mix(20,2,rise))
+    guest.controls(drive)
+    finder.style.opacity=1-smooth(.5,.56,q)
+    found.style.transform='translate('+(1-scan)*26+'px,'+(1-scan)*-34+'px)'
+    aim.style.transform='scale('+(1.13-.13*scan)+')'
+    aim.setAttribute('stroke',accept>.3?'#39d98a':'#ffb000')
+    ok.style.opacity=accept
+
     finish.style.transform='translateY('+((1-caption)*65)+'%)'
     finish.style.opacity=caption
     finish.inert=caption<.5
+    const shown=[1-smooth(.03,.08,q),smooth(.11,.16,q)*(1-smooth(.47,.52,q)),smooth(.56,.62,q)]
+    lines.forEach((line,i)=>{
+      line.style.opacity=shown[i]
+      line.style.transform='translate3d(0,'+(1-shown[i])*(i?14:-14)+'px,0)'
+    })
   }
   function tick(now){
     const dt=Math.min(80,now-last)
@@ -137,8 +257,9 @@ export function controllerScene({one, reduced, spot}){
     draw()
     raf=t===target?0:requestAnimationFrame(tick)
   }
-  function setProgress(p){
-    target=reduced.matches ? 1 : Math.max(-.455,Math.min(1,p))
+  function setProgress(screens){
+    const p=screens/lead
+    target=reduced.matches ? (screens>.5?end:1) : Math.max(-.455,Math.min(end,p))
     if(reduced.matches||p<-.455){
       if(target!==t || raf){
         cancelAnimationFrame(raf)
@@ -159,11 +280,17 @@ export function controllerScene({one, reduced, spot}){
     full=Math.max(w,h*1600/1036)*1.032
     laptop.style.width=full+'px'
     phoneWidth=Math.min(w*.77,h*(.492+.117*spread))
-    phone.style.width=phoneWidth+'px'
+    for(const {phone} of [host,guest])phone.style.width=phoneWidth+'px'
     restWidth=Math.min(w*.78,h*(.735+.213*spread))
     finalWidth=Math.min(w*.78,h*((h<530?.63:.675)+.129*spread))
+    duoWidth=Math.min(w*.84,h*((h<530?.63:.675)+.129*spread))
+    pairWidth=Math.min(w*.47,h*(.36+.05*spread))
     film.poster=reduced.matches?film.dataset.apex:poster
+    pair.poster=reduced.matches?pair.dataset.apex:duelPoster
     draw()
   }
-  return {prepare,setProgress,resize}
+  function stops(){
+    return reduced.matches ? [0,1] : [0,.69*lead,lead,lead+.35*encore,lead+encore]
+  }
+  return {prepare,setProgress,resize,stops}
 }
