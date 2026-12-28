@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "@fontsource-variable/nunito/index.css";
+import "@fontsource/kalam/latin-700.css";
+import "../styles/party.css";
+---
+<BaseLayout title="Party games | Sid Lakkoju" description="Play drawing and guessing games together on your phones." url="https://sidlakkoju.github.io/party-games/">
+  <main>
+    <nav><a href="/">← Sid Lakkoju</a><a href="/party-games/" id="home" hidden>Game library</a></nav>
+    <section id="library">
+      <h1>Party games</h1>
+      <article>
+        <div class="cover">
+          <svg viewBox="0 0 400 350" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M40 105l19 5 10-21 3 23 22 5-21 7-6 23-6-24Z M300 55l8-21 6 19 21 4-20 8-4 19-9-18-17-5Z" fill="white" stroke-width="4"/>
+            <path d="M45 235l52-10m-24 28 30-6M318 208l37-14m-35 29 20-4M142 47l-11-19m-6 29-17-10" stroke-width="5"/>
+            <ellipse cx="207" cy="307" rx="112" ry="6" stroke="none" fill="#eeba36"/>
+            <g transform="rotate(-10 200 180)">
+              <path d="M174 209C85 238 81 135 108 147S95 194 173 189" fill="white"/>
+              <path d="M164 156Q121 180 119 167C108 142 84 174 121 190Q142 200 166 184L149 240Q133 258 165 254L192 221 225 226Q211 257 246 252L254 241 238 237 249 203 238 164Q300 188 322 132C326 110 300 113 299 132Q278 160 239 138Z" fill="white"/>
+              <path d="M137 109L150 42 186 72Q211 64 232 73L272 48 277 114C281 187 119 174 137 109Z" fill="white"/>
+              <path d="M146 99l48 1q-4 49-43 17Zm70 1 51-3-8 22q-32 25-43-19Z" fill="currentColor"/>
+              <path d="M194 105q9-8 21 0m-13 23 5 4 5-4m-5 5q-7 11-15 3m15-3q7 11 15 2m-80-13-22-5m23 16-22 5m151-15 21-5m-23 15 18 6" stroke-width="4"/>
+              <path d="M165 159q42 22 75-3l-10 41q-39 10-72-9Z" fill="#ff695e"/>
+              <path d="M102 241Q116 261 156 257L280 256Q312 255 322 241L330 252Q321 277 273 274H148Q106 274 95 249Z" fill="#7675ff"/>
+              <circle cx="147" cy="285" r="11" fill="white"/><circle cx="279" cy="285" r="11" fill="white"/>
+            </g>
+          </svg>
+        </div>
+        <div class="details">
+          <h2>Pictionary</h2>
+          <strong>4+ players &nbsp; · &nbsp; 2 teams &nbsp; · &nbsp; 60s turns</strong>
+          <p>Write words for the other team. Take turns drawing on your phone while your teammates guess.</p>
+          <div class="actions"><button id="host">Host a game</button><button class="plain" id="join">Participant</button></div>
+        </div>
+      </article>
+      <p class="note">One shared screen and a phone for each player. Connect everyone to the same Wi-Fi.</p>
+    </section>
+    <section id="game" hidden></section>
+    <p role="alert"></p>
+  </main>
+  <script>import "../scripts/party/app.js";</script>
+</BaseLayout>

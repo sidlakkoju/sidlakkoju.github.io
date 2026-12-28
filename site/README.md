@@ -41,3 +41,17 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Party games
+
+Visit `/party-games/` on the site. Choose **Host a game** on a shared screen and leave that tab open. Each player scans the QR code on their phone or chooses **Participant** and enters the room code. Use at least two players per team. Everyone submits one word. Teams alternate 60-second turns, with one point for a correct guess. With uneven teams, both teams get as many turns as the smaller team has players.
+
+The static page uses PeerJS Cloud for introductions and a Google STUN server for WebRTC connectivity. Game data travels directly between browsers. This requires internet for setup and does not enforce LAN membership. Anyone with the code can join an open lobby. Closing or refreshing the host tab ends the game.
+
+### Local Wi-Fi mode
+
+From the site directory with Node 22.12 or later, install dependencies with `npm ci`, then run `npm run party`. Open the printed URL on the host. To select a specific network interface, set `PARTY_IP` to the laptop’s LAN IPv4 address. The default port is 8787 and can be changed with `PORT`.
+
+This mode serves the built page locally and forwards game messages via WebSockets. It works offline after setup. Use a trusted Wi-Fi network that allows device-to-device traffic. Local HTTP traffic is unencrypted. Stop the server with Ctrl+C.
+
+Run `node --test scripts/party.test.mjs` to check game rules.
