@@ -10,6 +10,9 @@ for (const platform of ["macOS", "Linux-x86_64", "Windows-x86_64"]) {
 	const zip = "https://github.com/sidlakkoju/roadster-racing/releases/download/desktop/Roadster-Racing-" + platform + ".zip";
 	assert.ok(page.includes('href="' + zip + '"'), zip);
 }
+for (const code of ["3YrMDftS", "DUcRP5wk"]) {
+	assert.ok(page.includes('href="https://testflight.apple.com/join/' + code + '"'), code);
+}
 for (const [, src] of page.matchAll(/<script[^>]* src="([^"]+)"/g)) {
 	if (process.env.ROADSTER_PAGES === "1") assert.ok(src.startsWith("/roadster-racing/"), src);
 	assert.ok(statSync(resolve(dist, "." + src)).size > 0);

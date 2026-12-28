@@ -25,7 +25,7 @@ export const downloads = [
 	{ name: "iPhone", detail: "iOS 18 or later", action: "TestFlight", href: links.testflight, file: false, ready: true, waiting: "" },
 ];
 
-export const betaOpen = false;
+export const betaOpen = true;
 
 export const intro = {
 	title: "Fleety",

@@ -21,6 +21,11 @@ const platforms = [
 	["Windows", "Windows-x86_64", "x86-64"],
 	["Linux", "Linux-x86_64", "x86-64"],
 ];
+const betas = [
+	["iPhone / iPad", "https://testflight.apple.com/join/3YrMDftS", "Game · TestFlight"],
+	["Controller", "https://testflight.apple.com/join/DUcRP5wk", "App · TestFlight"],
+];
+const [[, gameBeta], [, controllerBeta]] = betas;
 const image = new URL("og.jpg", url).href;
 const structuredData = {
 	"@context": "https://schema.org",
@@ -47,8 +52,8 @@ const structuredData = {
 			screenshot: ["velocity", "pour", "roll"].map((shot) => new URL(`assets/${shot}.webp`, url).href),
 			genre: ["Racing", "Simulation"],
 			applicationCategory: "GameApplication",
-			operatingSystem: "Web browser, macOS 14+, Windows, Linux",
-			gamePlatform: ["Web browser", ...platforms.map(([label]) => label)],
+			operatingSystem: "Web browser, macOS 14+, Windows, Linux, iOS",
+			gamePlatform: ["Web browser", ...platforms.map(([label]) => label), "iPhone", "iPad"],
 			playMode: ["SinglePlayer", "MultiPlayer"],
 			inLanguage: "en",
 			isAccessibleForFree: true,
@@ -293,6 +298,8 @@ const structuredData = {
     <nav aria-label="Roadster Racing links">
       <a href={guide}>How to play</a>
       <a href={releasePage}>Roadster Racing downloads</a>
+      <a href={gameBeta}>iPhone and iPad beta</a>
+      <a href={controllerBeta}>Controller app beta</a>
       <a href={repo}>Code on GitHub</a>
     </nav>
     <p>Made by <a href="/">{name}</a></p>
@@ -310,7 +317,13 @@ const structuredData = {
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>
         </a>
       ))}
-      <div>App Store <small>Coming soon</small></div>
+      {betas.map(([label, href, detail]) => (
+        <a href={href} target="_blank" rel="noopener noreferrer">
+          {label}
+          <small>{detail}</small>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg>
+        </a>
+      ))}
     </div>
     <details class="manual" hidden>
       <summary>Manual ZIP downloads</summary>
