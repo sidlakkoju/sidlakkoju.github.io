@@ -90,7 +90,7 @@ const structuredData = {
 	<Fragment slot="head">
 		<link rel="preload" as="font" href="/roadster-racing/assets/RoadsterDisplay.woff2" type="font/woff2" crossorigin />
 		<link rel="preload" as="image" href="/roadster-racing/assets/roadster-2400.webp" media="(max-width: 699px)" fetchpriority="high" />
-		<link rel="preload" as="image" href="/roadster-racing/assets/roadster.webp" media="(min-width: 699.02px)" fetchpriority="high" />
+		<link rel="preload" as="image" href="/roadster-racing/assets/roadster.avif" type="image/avif" media="(min-width: 699.02px)" fetchpriority="high" />
 		<script is:inline>
 			addEventListener("pageswap", (event) => {
 				if (!event.viewTransition) return;
@@ -139,7 +139,8 @@ const structuredData = {
             </svg>
             <picture>
               <source media="(max-width: 699px)" srcset="/roadster-racing/assets/roadster-2400.webp">
-              <img class="silver" style={{backgroundImage: `url(${starter})`}} src="/roadster-racing/assets/roadster.webp" alt="A silver Roadster hovering in the dark" fetchpriority="high" width="4800" height="1600" draggable="false">
+              <source type="image/avif" srcset="/roadster-racing/assets/roadster.avif">
+              <img class="silver" decoding="async" style={{backgroundImage: `url(${starter})`}} src="/roadster-racing/assets/roadster.webp" alt="A silver Roadster hovering in the dark" fetchpriority="high" width="4800" height="1600" draggable="false">
             </picture>
             <svg viewBox="0 0 1000 333.33" class="link-jets" aria-hidden="true">
               <defs>
@@ -163,7 +164,7 @@ const structuredData = {
       <RaceActions />
     </div>
   </div>
-  <div class="gallery">
+  <div class="gallery" data-cold>
     <div class="reel">
     <div class="veil"></div>
     <figure class="shot">
@@ -204,8 +205,8 @@ const structuredData = {
         <div class="laptop">
           <div class="lid"></div>
           <div class="display">
-            <video class="solo" muted playsinline preload="none" poster="/roadster-racing/assets/chase.webp" data-apex="/roadster-racing/assets/apex.webp" data-src="/roadster-racing/assets/chase.mp4" aria-hidden="true"></video>
-            <video class="duel" muted playsinline preload="none" poster="/roadster-racing/assets/duet.webp" data-apex="/roadster-racing/assets/duet-apex.webp" data-src="/roadster-racing/assets/duet.mp4" aria-hidden="true"></video>
+            <video class="solo" muted playsinline preload="none" data-poster="/roadster-racing/assets/chase.webp" data-apex="/roadster-racing/assets/apex.webp" data-src="/roadster-racing/assets/chase.mp4" aria-hidden="true"></video>
+            <video class="duel" muted playsinline preload="none" data-poster="/roadster-racing/assets/duet.webp" data-apex="/roadster-racing/assets/duet-apex.webp" data-src="/roadster-racing/assets/duet.mp4" aria-hidden="true"></video>
             <div class="paused">
               <svg viewBox="0 0 796 1036">
                 <rect x="253" y="452" width="290" height="96" rx="48" fill="#0c0d11" fill-opacity=".82"/>
@@ -214,7 +215,7 @@ const structuredData = {
               </svg>
             </div>
             <div class="invite">
-              <img src="/roadster-racing/assets/duet-blur.webp" alt="" width="398" height="518" loading="lazy" decoding="async">
+              <img data-src="/roadster-racing/assets/duet-blur.webp" alt="" width="398" height="518" loading="lazy" decoding="async">
               <svg viewBox="0 0 796 1036">
                 <defs>
                   <g id="qr">

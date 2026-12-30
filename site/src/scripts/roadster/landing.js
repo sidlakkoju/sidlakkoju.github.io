@@ -85,4 +85,7 @@ document.querySelectorAll('.download').forEach(b=>b.onclick=()=>{
   }
 })
 picker.onclick=e=>{if(e.target===picker)picker.close()}
-startExhaust(scene, createCar(scene))
+const profile=one('.silver')
+profile.decode().catch(()=>{}).then(()=>{
+  requestAnimationFrame(()=>requestAnimationFrame(()=>startExhaust(scene,createCar(scene))))
+})

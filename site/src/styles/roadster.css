@@ -1,6 +1,6 @@
 @font-face{font-family:'Roadster Display';src:url(/roadster-racing/assets/RoadsterDisplay.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'JetBrains Mono';src:url(/roadster-racing/assets/JetBrainsMono.woff2) format('woff2');font-weight:100 800;font-display:swap}
-@font-face{font-family:'Inter Tight';src:url(/roadster-racing/assets/InterTight.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(./fonts/JetBrainsMono.woff2) format('woff2');font-weight:100 800;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(./fonts/InterTight.woff2) format('woff2');font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;background:black;color:#fff8e9;font-family:'Inter Tight',system-ui,sans-serif}
 .show{position:relative;width:100%;height:100vh;height:100dvh;container-type:size;background:#000;color:#fff8e9;--ink:#0c0d11;--paper:#fff8e9}
@@ -91,6 +91,9 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
 .platforms svg{width:18px;flex-shrink:0}
 .platforms small{font:500 12px 'JetBrains Mono',monospace;color:#b0b0b0}
 
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+ .gallery[data-cold] img{display:none}
+}
 .shot{position:relative;margin:0;width:100%;height:min(100cqh,108cqw);overflow:clip}
 .shot picture{display:block;height:100%}
 .shot img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
@@ -121,7 +124,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
 }
 .drive{position:relative;height:634cqh}
 .demo{position:sticky;top:0;height:100cqh;overflow:clip;isolation:isolate;background:#000}
-.rig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 45% 40% at 50% 48%,#252629 0%,#08090a 58%,#000 100%)}
+.rig{content-visibility:auto;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 45% 40% at 50% 48%,#252629 0%,#08090a 58%,#000 100%)}
 .laptop,.handset{position:absolute;left:50%;top:0;transform-origin:50% 50%;translate:-50% -50%}
 .laptop{width:100%;aspect-ratio:1600/1036;isolation:isolate}
 .lid{position:absolute;inset:-2.52% -1.63% -6.35%;border-radius:3.3% 3.3% .65% .65% / 5% 5% 1.1% 1.1%;overflow:hidden;

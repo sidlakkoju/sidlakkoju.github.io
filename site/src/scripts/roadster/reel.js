@@ -83,6 +83,7 @@ export function stillsReel({reduced}){
     raf=u===target?0:requestAnimationFrame(tick)
   }
   function prepare(){
+    document.querySelector('.gallery').removeAttribute('data-cold')
     for(const {img} of shots){
       img.loading='eager'
       img.decode().catch(()=>{})

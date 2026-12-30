@@ -1,7 +1,9 @@
+import { unpackMesh } from './mesh.js'
+
 export function createCar({one, reduced, position}) {
   const canvas=one('.model')
   const image=one('.silver')
-  image.decode().then(() => image.style.removeProperty('background-image')).catch(() => {})
+  if(image.naturalWidth)image.style.removeProperty('background-image')
   const vehicle=one('.craft')
   const gl=canvas.getContext('webgl2',{
     alpha:true, antialias:true, premultipliedAlpha:true, powerPreference:'low-power'
@@ -145,7 +147,6 @@ export function createCar({one, reduced, position}) {
       const shader=gl.createShader(type)
       gl.shaderSource(shader,src)
       gl.compileShader(shader)
-      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
       gl.attachShader(program,shader)
       gl.deleteShader(shader)
     }
@@ -191,12 +192,13 @@ export function createCar({one, reduced, position}) {
   function refresh(){vehicle.dispatchEvent(new Event('modelchange'))}
   async function load(){
     try{
-      const response=await fetch('/roadster-racing/assets/roadster.mesh.gz')
+      const file=import.meta.env.DEV?'roadster.mesh.gz':'roadster.delta.gz'
+      const response=await fetch('/roadster-racing/assets/'+file)
       if(!response.ok)throw Error('No mesh')
-      const data=await response.arrayBuffer()
-      const bytes=new Uint8Array(data)[0]===31
-        ?await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-        :data
+      const raw=response.headers.get('content-encoding')==='gzip'
+        ?response.body:response.body.pipeThrough(new DecompressionStream('gzip'))
+      const data=await new Response(raw).arrayBuffer()
+      const bytes=import.meta.env.DEV?data:unpackMesh(data)
       await image.decode()
       if(image.naturalWidth>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('Texture too large')
       draw=build(bytes)
@@ -248,12 +250,13 @@ export function createCar({one, reduced, position}) {
   stage.addEventListener('pointerleave',()=>{pointerX=pointerY=0})
   const matrix=new Float32Array(9)
   const near=new Float32Array(4),far=new Float32Array(4)
+  const state={near,far,thrust:0,pitch:0}
   const deg=Math.PI/180
   const {sin,cos}=Math
   function pose(t,dt,lift,car,base){
     const mode3d=draw
     const motion=reduced.matches?0:1
-      const res=reduced.matches ? 0 : liftSpring(lift,dt)-lift
+    const res=reduced.matches ? 0 : liftSpring(lift,dt)-lift
     const kick=Math.max(-.56,Math.min(.56,-res))
     const wave=sin(1.72*t+.8)+.37*sin(2.87*t-.75)
     const x=motion*(.0043*sin(t*.81)+.0027*sin(t*1.29))
@@ -265,7 +268,9 @@ export function createCar({one, reduced, position}) {
     const roll=mode3d?deg*Math.max(-.5,Math.min(3.4,motion*(banked+.7*sin(1.4*t+.82)+1.39))):0
     const thrust=1+motion*(.079*wave+.33*kick)
     const c=cos(yaw),s=sin(yaw),u=cos(roll),v=sin(roll),a=cos(pitch),b=sin(pitch)
-    matrix.set([a*c,b*c,s, -a*s*v-b*u,-b*s*v+a*u,c*v, -a*s*u+b*v,-b*s*u-a*v,c*u])
+    matrix[0]=a*c;matrix[1]=b*c;matrix[2]=s
+    matrix[3]=-a*s*v-b*u;matrix[4]=-b*s*v+a*u;matrix[5]=c*v
+    matrix[6]=-a*s*u+b*v;matrix[7]=-b*s*u-a*v;matrix[8]=c*u
     const shift='translate3d('+(100*x)+'%,'+(300*y)+'%,0)'
     if(mode3d){
       if(!reduced.matches)angle-=dt*6*Math.PI/30
@@ -274,17 +279,20 @@ export function createCar({one, reduced, position}) {
     }else{
       vehicle.style.transform=shift+' rotate('+(-pitch)+'rad)'
     }
-    vehicle.classList.toggle('live',!!mode3d)
+    if(vehicle.classList.contains('live')!==!!mode3d)vehicle.classList.toggle('live',!!mode3d)
     const project=(out,i,h,j,z)=>{
       const dx=h-.05458,dy=j-.59668
       out[i]=car*(x+(matrix[0]*dx+matrix[3]*dy+matrix[6]*z)/4.78)
       out[i+1]=base+car*(y-(matrix[1]*dx+matrix[4]*dy+matrix[7]*z)/4.78)
     }
-    for(const [out,side] of [[near,1],[far,-1]]){
+    for(let side=1;side>=-1;side-=2){
+      const out=side===1?near:far
       project(out,0,-1.9473,.1988,.7456*side)
       project(out,2,.9015,.1643,.9664*side)
     }
-    return {near,far,thrust,pitch}
+    state.thrust=thrust
+    state.pitch=pitch
+    return state
   }
   return {pose}
 }

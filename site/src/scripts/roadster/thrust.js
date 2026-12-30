@@ -162,13 +162,13 @@ void main(){
     for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
       const shader=gl.createShader(type)
       gl.shaderSource(shader,source);gl.compileShader(shader)
-      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
       gl.attachShader(prog,shader);gl.deleteShader(shader)
     }
     gl.linkProgram(prog)
     if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
     const u={}
-    for(let i=0;i<gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS);i++){
+    const count=gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS)
+    for(let i=0;i<count;i++){
       const name=gl.getActiveUniform(prog,i).name
       u[name]=gl.getUniformLocation(prog,name)
     }
@@ -180,7 +180,8 @@ void main(){
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
     let seed=282689
     const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
-    const pixels=Uint8Array.from({length:65536},()=>rnd()*256)
+    const pixels=new Uint8Array(65536)
+    for(let i=0;i<pixels.length;i++)pixels[i]=rnd()*256
     gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,256,256,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels)
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
     gl.activeTexture(gl.TEXTURE1)
@@ -376,7 +377,11 @@ void main(){
     atlas.onload=()=>{
       try{setup();update()}catch(e){console.error(e)}
     }
-    atlas.src='/roadster-racing/assets/vapor.webp'
+    atlas.onerror=()=>{
+      atlas.onerror=null
+      atlas.src='/roadster-racing/assets/vapor.webp'
+    }
+    atlas.src='/roadster-racing/assets/vapor.avif'
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();live=false;pool.classList.remove('gpu');update()})
     canvas.addEventListener('webglcontextrestored',()=>{setup();update()})
   }
