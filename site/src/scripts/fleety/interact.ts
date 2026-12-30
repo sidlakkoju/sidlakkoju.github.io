@@ -7,9 +7,9 @@ function setUpChart(root: HTMLElement) {
 	const note = (root.closest("[data-panel]") ?? root).querySelector<HTMLElement>(root.dataset.note!)!;
 	const rows = root.querySelector<HTMLElement>("[data-rows]")!;
 	const values = [...rows.querySelectorAll<HTMLElement>("[data-value]")];
-	let chart = make("day");
-	let bars: HTMLElement[] = [];
-	let rule: HTMLElement | null = null;
+	let chart = make(root.dataset.range as Range);
+	let bars = [...plot.querySelectorAll<HTMLElement>(".ch-bar")];
+	let rule = plot.querySelector<HTMLElement>(".ch-rule");
 	let picked = -1;
 	let shares = false;
 
@@ -105,7 +105,7 @@ function setUpChart(root: HTMLElement) {
 			write();
 		});
 	}
-	show(root.dataset.range as Range);
+
 	return show;
 }
 

@@ -149,7 +149,7 @@ const structuredData = {
 				<div class="fl-strip" tabindex="0" role="group" aria-label="iPhone screenshots">
 					{
 						phones.map((p) => (
-							<ResponsiveImage base={p.base} widths={[400, 800]} sizes="(max-width: 699px) 240px, 300px" fallback="jpg" alt={p.alt} width="800" height="1739" loading="lazy" decoding="async" />
+							<ResponsiveImage base={p.base} widths={[400, 800]} sizes="(max-width: 699px) 240px, 300px" fallback="jpg" alt={p.alt} width="800" height="1739" loading="lazy" decoding="async" deferImage />
 						))
 					}
 				</div>
@@ -158,7 +158,7 @@ const structuredData = {
 				{
 					desktops.map((d) => (
 						<Panel title={d.title} note={d.note} color={d.color} class="fl-desktop">
-							<ResponsiveImage base={d.base} widths={[800, 1600]} sizes="(max-width: 699px) 520px, (max-width: 1248px) 50vw, 580px" fallback="jpg" alt={d.alt} width={d.width} height={d.height} loading="lazy" decoding="async" style={`--crop: ${d.crop}`} />
+							<ResponsiveImage base={d.base} widths={[800, 1600]} sizes="(max-width: 699px) 520px, (max-width: 1248px) 50vw, 580px" fallback="jpg" alt={d.alt} width={d.width} height={d.height} loading="lazy" decoding="async" deferImage style={`--crop: ${d.crop}`} />
 							<p>{d.text}</p>
 						</Panel>
 					))
@@ -252,6 +252,15 @@ const structuredData = {
 	import { initBackLinks } from "../scripts/back-links";
 	import { initCharts } from "../scripts/fleety/interact";
 	import { START, graphPath, readingAt, type Kind } from "../scripts/fleety/readings";
+
+	const screenshots = new IntersectionObserver((entries, observer) => {
+		for (const entry of entries) {
+			if (!entry.isIntersecting) continue;
+			observer.unobserve(entry.target);
+			entry.target.querySelectorAll("[data-defer]").forEach((placeholder) => placeholder.remove());
+		}
+	}, { rootMargin: "800px 0px" });
+	screenshots.observe(document.getElementById("fl-apps")!.parentElement!);
 
 	const cards = [...document.querySelectorAll<HTMLElement>("[data-device]")].map((el) => ({
 		kind: el.dataset.device as Kind,

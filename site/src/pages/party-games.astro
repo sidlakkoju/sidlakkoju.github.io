@@ -3,8 +3,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import "@fontsource-variable/nunito/index.css";
 import "@fontsource/kalam/latin-700.css";
 import "../styles/party.css";
+import nunito from "../styles/fonts/Nunito.woff2?url";
+import kalam from "../styles/fonts/Kalam.woff2?url";
 ---
 <BaseLayout title="Party games | Sid Lakkoju" description="Play drawing and guessing games together on your phones." url="https://sidlakkoju.github.io/party-games/">
+  <Fragment slot="head">
+    <link rel="preload" as="font" href={kalam} type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href={nunito} type="font/woff2" crossorigin />
+  </Fragment>
   <main>
     <nav><a href="/">← Sid Lakkoju</a><a href="/party-games/" id="home" hidden>Game library</a></nav>
     <section id="library">
@@ -34,7 +40,7 @@ import "../styles/party.css";
           <div class="actions"><button id="host">Host a game</button><button class="plain" id="join">Participant</button></div>
         </div>
       </article>
-      <p class="note">One shared screen and a phone for each player. Connect everyone to the same Wi-Fi.</p>
+      <p class="note">One shared screen and a phone for each player. Use the same Wi-Fi with internet access to join.</p>
     </section>
     <section id="game" hidden></section>
     <p role="alert"></p>

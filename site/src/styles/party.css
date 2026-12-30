@@ -1,3 +1,15 @@
+@font-face {
+  font-family: "Party Nunito";
+  src: url("./fonts/Nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Party Kalam";
+  src: url("./fonts/Kalam.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
 * {
   box-sizing: border-box;
 }
@@ -15,7 +27,7 @@ body {
     radial-gradient(#20234420 1px, transparent 1.2px) 0 0/22px 22px,
     #faf9f3;
   font:
-    650 18px/1.45 "Nunito Variable",
+    650 18px/1.45 "Party Nunito", "Nunito Variable",
     sans-serif;
 }
 main {
@@ -54,7 +66,7 @@ p {
 h1,
 h2 {
   font:
-    700 clamp(54px, 8vw, 94px)/1.15 Kalam,
+    700 clamp(54px, 8vw, 94px)/1.15 "Party Kalam", Kalam,
     cursive;
   letter-spacing: -0.045em;
 }
@@ -128,7 +140,7 @@ input {
   border-radius: 13px;
   padding: 10px 16px;
   font:
-    850 17px "Nunito Variable",
+    850 17px "Party Nunito", "Nunito Variable",
     sans-serif;
   min-width: 0;
 }

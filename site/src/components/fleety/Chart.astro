@@ -25,7 +25,7 @@ const Rows = shares ? "button" : "div";
 			aria-valuemin="0"
 			aria-valuemax={chart.points.length - 1}
 			aria-valuenow="0"
-			aria-valuetext={noteText(chart, -1)}
+			aria-valuetext={`${noteText(chart, -1)}: ${values.join(", ")}`}
 			data-plot
 			set:html={plotMarkup(chart)}
 		/>

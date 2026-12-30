@@ -34,8 +34,11 @@ export interface ChartData {
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 const names = (options: Intl.DateTimeFormatOptions) => {
-	const format = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
-	return (t: number) => format.format(t * 1000);
+	let format: Intl.DateTimeFormat;
+	return (t: number) => {
+		format ??= new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
+		return format.format(t * 1000);
+	};
 };
 const weekday = names({ weekday: "short" });
 const hour = names({ hour: "numeric" });

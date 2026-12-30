@@ -126,10 +126,6 @@ import { links } from "../data/photos-swipe";
 		const sheetMQ = window.matchMedia(SHEET_MQ);
 		let inline: HTMLIFrameElement | null = null;
 		let near = false;
-		// The inline demo (~330 KB of script, run in this page's process)
-		// waits for the page to load and go idle, so it never competes with
-		// first paint or the preview image. The preview is a screenshot of
-		// the demo's first screen, so the swap is barely visible.
 		let pageReady = false;
 
 		function makeFrame(url: string, title: string) {
@@ -478,12 +474,6 @@ import { links } from "../data/photos-swipe";
 	}
 
 	/* Inline vs sheet presentation. */
-	.demo:not(.is-inline) [data-inline-only] {
-		display: none;
-	}
-	.demo:not(.is-inline) .demo-sheet-cta {
-		display: flex;
-	}
 	@media (max-width: 699px), (hover: none) and (pointer: coarse) {
 		.demo [data-inline-only] {
 			display: none;
