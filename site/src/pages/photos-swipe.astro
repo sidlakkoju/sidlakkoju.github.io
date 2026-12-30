@@ -5,7 +5,7 @@ import LiveDemo from "../components/LiveDemo.astro";
 import HowItWorks from "../components/HowItWorks.astro";
 import InstallModal from "../components/InstallModal.astro";
 import ResponsiveImage from "../components/ResponsiveImage.astro";
-import { name, siteUrl, socialIcons } from "../data/site";
+import { name, otherProjects, person, siteUrl, socialIcons } from "../data/site";
 import { intro, links } from "../data/photos-swipe";
 
 const url = new URL("/photos-swipe/", siteUrl).href;
@@ -41,7 +41,7 @@ const structuredData = {
 			about: { "@id": `${url}#app` },
 			primaryImageOfPage: { "@type": "ImageObject", url: new URL("/photos-swipe/og.png", siteUrl).href, width: 1200, height: 630 },
 		},
-		{ "@type": "Person", "@id": `${siteUrl}#person`, name, url: siteUrl },
+		person,
 	],
 };
 ---
@@ -120,6 +120,9 @@ const structuredData = {
 						</a>
 					))
 				}
+			</nav>
+			<nav class="ps-others" aria-label="More projects">
+				{otherProjects("/photos-swipe/").map((p) => <a class="lg-hit" href={p.href}>{p.title}</a>)}
 			</nav>
 			<p>{name} · <a class="lg-hit" href="/" data-back>sidlakkoju.github.io</a></p>
 		</footer>
@@ -300,6 +303,21 @@ const structuredData = {
 	.ps-socials svg {
 		width: 22px;
 		height: 22px;
+	}
+	.ps-others {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px 24px;
+		font-size: 13px;
+		line-height: 18px;
+	}
+	.ps-others a {
+		color: var(--lg-label-secondary);
+		text-decoration: none;
+	}
+	.ps-others a:hover {
+		color: var(--lg-label);
 	}
 	.ps-footer p {
 		margin: 0;

@@ -1,6 +1,13 @@
 export const name = "Sid Lakkoju";
 export const searchName = "sid lakkoju";
 export const siteUrl = "https://sidlakkoju.github.io/";
+export const person = {
+	"@type": "Person",
+	"@id": `${siteUrl}#person`,
+	name,
+	alternateName: "Siddharth Lakkoju",
+	url: siteUrl,
+};
 
 export const profiles = {
 	youtube: "https://www.youtube.com/@SidLakkoju",
@@ -43,14 +50,17 @@ export const projects = [
 		slug: "roadster-racing",
 		href: "/roadster-racing/",
 		title: "Roadster Racing",
-		tagline: "Steer with your iPhone",
+		tagline: "Racing game steered by iPhone",
 		icon: "/roadster-racing/icon",
 	},
 	{
 		slug: "fleety",
 		href: "/fleety/",
 		title: "Fleety",
-		tagline: "Live stats for all your computers",
+		tagline: "btop for your Tailscale fleet",
 		icon: "/fleety/icon",
 	},
 ];
+
+export const otherProjects = (href: string) =>
+	[...projects, { href: "/party-games/", title: "Party Games" }].filter((p) => p.href !== href);

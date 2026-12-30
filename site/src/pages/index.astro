@@ -2,11 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import "../styles/liquid-refraction.css";
-import { name, searchName, siteUrl, profiles, projects } from "../data/site";
+import { name, person, searchName, siteUrl, profiles, projects } from "../data/site";
 
 const title = searchName;
 const description =
-	"Sid Lakkoju is an engineer at SpaceX. Personal site with links to Sid's YouTube, GitHub, and LinkedIn, plus an interactive three-body gravity simulation.";
+	"Sid Lakkoju is an engineer at SpaceX who makes Roadster Racing, Fleety and Photos Swipe. Play with the gravity simulation, or find Sid on YouTube and GitHub.";
 const ogImage = new URL("/og.png", siteUrl).href;
 
 // One linked graph so search engines can tie the person, the site, and the
@@ -15,12 +15,9 @@ const structuredData = {
 	"@context": "https://schema.org",
 	"@graph": [
 		{
-			"@type": "Person",
-			"@id": `${siteUrl}#person`,
-			name,
+			...person,
 			givenName: "Sid",
 			familyName: "Lakkoju",
-			url: siteUrl,
 			jobTitle: "Engineer",
 			worksFor: {
 				"@type": "Organization",

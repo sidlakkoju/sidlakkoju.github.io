@@ -10,14 +10,14 @@ import Chart from "../components/fleety/Chart.astro";
 import Ranges from "../components/fleety/Ranges.astro";
 import Fact from "../components/fleety/Fact.astro";
 import "../styles/fleety.css";
-import { name, siteUrl, socialIcons } from "../data/site";
-import { betaOpen, desktops, downloads, facts, intro, links, phones, plans, steps } from "../data/fleety";
+import { name, otherProjects, person, siteUrl, socialIcons } from "../data/site";
+import { about, betaOpen, desktops, downloads, facts, intro, links, phones, plans, questions, steps } from "../data/fleety";
 import { ramp } from "../scripts/fleety/ramp";
 
 const url = new URL("/fleety/", siteUrl).href;
-const title = "Fleety: live stats for your computers on iPhone, Mac and Linux";
+const title = "Fleety: Tailscale fleet monitor for Mac, Linux & iPhone";
 const description =
-	"Fleety shows what your computers are doing, live: CPU, memory, disks, network, GPU, temperatures, processes, energy use and its cost. Open source.";
+	"Fleety is like btop for Tailscale: live CPU, memory, disk, network and power for your Macs and Linux servers, plus Claude and Codex limits. Free, open source.";
 const ogImage = "/fleety/og.png";
 const github = socialIcons.find((s) => s.key === "github")!;
 
@@ -31,10 +31,24 @@ const structuredData = {
 			description,
 			url,
 			image: new URL("/fleety/icon.png", siteUrl).href,
-			applicationCategory: "UtilitiesApplication",
-			operatingSystem: "iOS 18, macOS 15, Linux",
-			offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-			author: { "@id": `${siteUrl}#person` },
+			screenshot: ["iphone-live-800", "iphone-processes-800", "iphone-energy-800", "mac-1600", "linux-1600"].map((shot) => new URL(`/fleety/${shot}.jpg`, siteUrl).href),
+			applicationCategory: ["UtilitiesApplication", "DeveloperApplication"],
+			applicationSubCategory: "System monitor",
+			operatingSystem: "iOS 18+, macOS 15+, Linux",
+			softwareRequirements: "Tailscale",
+			featureList: [
+				"Live CPU, memory, disk, network, GPU, temperature and process monitoring",
+				"Power draw, energy history and cost",
+				"Claude, Codex and Grok Build limit tracking",
+				"Direct, read-only connections over Tailscale",
+				"Apps for iPhone, Mac and Linux",
+			],
+			inLanguage: "en",
+			isAccessibleForFree: true,
+			offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url },
+			downloadUrl: [links.releases, links.testflight],
+			softwareHelp: { "@type": "CreativeWork", url: links.setup },
+			author: person,
 			license: "https://opensource.org/license/mit",
 			sameAs: links.github,
 		},
@@ -46,10 +60,18 @@ const structuredData = {
 			description,
 			inLanguage: "en",
 			isPartOf: { "@id": `${siteUrl}#website` },
-			about: { "@id": `${url}#app` },
+			breadcrumb: { "@id": `${url}#breadcrumb` },
+			mainEntity: { "@id": `${url}#app` },
 			primaryImageOfPage: { "@type": "ImageObject", url: new URL(ogImage, siteUrl).href, width: 1200, height: 630 },
 		},
-		{ "@type": "Person", "@id": `${siteUrl}#person`, name, url: siteUrl },
+		{
+			"@type": "BreadcrumbList",
+			"@id": `${url}#breadcrumb`,
+			itemListElement: [
+				{ "@type": "ListItem", position: 1, name, item: siteUrl },
+				{ "@type": "ListItem", position: 2, name: intro.title, item: url },
+			],
+		},
 	],
 };
 ---
@@ -110,7 +132,8 @@ const structuredData = {
 			</div>
 		</section>
 
-		<section class="fl-section fl-energy" aria-label="Energy and power">
+		<section class="fl-section fl-energy" aria-labelledby="fl-energy">
+			<h2 id="fl-energy" class="fl-unseen">Energy and power</h2>
 			<EnergyPanel />
 		</section>
 
@@ -204,6 +227,24 @@ const structuredData = {
 				<a href={links.linux} target="_blank" rel="noopener noreferrer">Install the Linux app</a>
 			</p>
 		</section>
+
+		<section class="fl-section fl-about" aria-labelledby="fl-about">
+			<h2 id="fl-about">About Fleety</h2>
+			{about.map((text) => <p>{text}</p>)}
+			<Panel title="questions" heading="p" color="var(--fl-memory)">
+				<div class="fl-questions">
+					{
+						questions.map((q) => (
+							<div>
+								<h3>{q.ask}</h3>
+								<p>{q.answer}</p>
+								{q.links && <p class="fl-more">{q.links.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer">{l.text}</a>)}</p>}
+							</div>
+						))
+					}
+				</div>
+			</Panel>
+		</section>
 	</main>
 
 	<footer class="fl-wrap fl-footer">
@@ -215,6 +256,9 @@ const structuredData = {
 					</a>
 				))
 			}
+		</nav>
+		<nav aria-label="More projects">
+			{otherProjects("/fleety/").map((p) => <a class="lg-hit" href={p.href}>{p.title}</a>)}
 		</nav>
 		<p>{name} · <a class="lg-hit" href="/" data-back>sidlakkoju.github.io</a></p>
 	</footer>

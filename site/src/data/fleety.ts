@@ -3,6 +3,7 @@ export const links = {
 	setup: "https://github.com/sidlakkoju/fleet-monitor#set-up-a-machine",
 	linux: "https://github.com/sidlakkoju/fleet-monitor#linux-app",
 	security: "https://github.com/sidlakkoju/fleet-monitor#security",
+	releases: "https://github.com/sidlakkoju/fleet-monitor/releases/latest",
 	testflight: "https://testflight.apple.com/join/97t2N8fF",
 };
 
@@ -125,5 +126,42 @@ export const steps = [
 	{
 		title: "Scan it in the app",
 		text: "On a Mac or Linux desktop, paste the link instead.",
+	},
+];
+
+export const about = [
+	"Fleety is a free, open source system monitor for the Macs, Linux PCs and servers on your Tailscale network. Like btop, it shows CPU, memory, disks, network, GPU, temperatures and processes live. You see them all in one app on your iPhone, Mac or Linux desktop.",
+	"It also shows how much power each machine draws and what that costs, and how much is left of your Claude and Codex plans. A small agent on each machine talks straight to the app, so there is no account and no server in between.",
+];
+
+export const questions: { ask: string; answer: string; links?: { text: string; href: string }[] }[] = [
+	{
+		ask: "Which computers can Fleety monitor?",
+		answer: "Linux PCs, Linux servers and Macs. It is tested on Apple silicon. There is no Windows version.",
+	},
+	{
+		ask: "Where does the app run?",
+		answer: "On iPhone with iOS 18 or later, on Mac with macOS 15 or later, and on Linux as a deb, rpm, Arch package or AppImage.",
+		links: [
+			{ text: "Fleety for iPhone on TestFlight", href: links.testflight },
+			{ text: "Fleety for Mac and Linux", href: links.releases },
+		],
+	},
+	{
+		ask: "Does it need Tailscale?",
+		answer: "Yes, to see one machine from another. The agent listens only on the machine's Tailscale address, never on your local network or the internet.",
+	},
+	{
+		ask: "Can it change anything on my machines?",
+		answer: "No. Fleety is read only. It reports numbers and the names of running processes, and no commands can be run through it.",
+	},
+	{
+		ask: "How does it track Claude and Codex limits?",
+		answer: "Turn on AI usage on a machine where you use Claude Code or Codex. Its agent asks the provider what is left every 5 minutes. Your login goes only to that provider, never to the app.",
+	},
+	{
+		ask: "Is it free?",
+		answer: "Yes. The apps and the agent are open source under the MIT license.",
+		links: [{ text: "Fleety source code on GitHub", href: links.github }],
 	},
 ];

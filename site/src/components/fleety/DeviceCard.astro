@@ -19,7 +19,7 @@ const width = COLUMNS * PITCH;
 const height = ROWS * PITCH;
 ---
 
-<Panel title={name} color="var(--fl-cpu)" data-device={kind}>
+<Panel title={name} heading="p" color="var(--fl-cpu)" data-device={kind}>
 	<div class="dev-state"><span><i class="dev-dot"></i>online</span><span class="fl-dim">{system}</span></div>
 	{(cores || warning) && (
 		<div class="dev-warnings">
