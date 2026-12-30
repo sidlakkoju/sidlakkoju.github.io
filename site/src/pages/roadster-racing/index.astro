@@ -5,13 +5,13 @@ import RaceActions from "../../components/RaceActions.astro";
 import Handset from "../../components/Handset.astro";
 import Icon from "../../components/Icon.astro";
 import { dots } from "../../data/roadster-qr";
-import { name, siteUrl } from "../../data/site";
+import { name, otherProjects, person, siteUrl } from "../../data/site";
 import "../../styles/roadster.css";
 
 const game = "Roadster Racing";
 const title = `${game}: Free Racing Game for Browser, Mac & PC`;
 const url = new URL("/roadster-racing/", siteUrl).href;
-const description = "Roadster Racing is a free racing game for your browser, Mac, Windows and Linux. Race AI drivers through rain, kickflip a Roadster and steer with your iPhone.";
+const description = "Roadster Racing is a free racing game for browser, Mac, PC and iPhone. Race a Tesla Roadster against AI drivers in the rain and steer with your phone.";
 const repo = "https://github.com/sidlakkoju/roadster-racing";
 const release = repo + "/releases/download/desktop/Roadster-Racing-";
 const releasePage = repo + "/releases/tag/desktop";
@@ -52,16 +52,24 @@ const structuredData = {
 			screenshot: ["velocity", "pour", "roll"].map((shot) => new URL(`assets/${shot}.webp`, url).href),
 			genre: ["Racing", "Simulation"],
 			applicationCategory: "GameApplication",
-			operatingSystem: "Web browser, macOS 14+, Windows, Linux, iOS",
+			operatingSystem: "Web browser, macOS 14+, Windows, Linux, iOS 17+, iPadOS 17+",
 			gamePlatform: ["Web browser", ...platforms.map(([label]) => label), "iPhone", "iPad"],
 			playMode: ["SinglePlayer", "MultiPlayer"],
 			inLanguage: "en",
 			isAccessibleForFree: true,
 			offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url },
-			downloadUrl: releasePage,
+			downloadUrl: [releasePage, gameBeta],
+			featureList: [
+				"Races against up to 11 AI drivers",
+				"iPhone as a tilt steering wheel",
+				"Split screen for up to four players",
+				"Draw your own tracks",
+				"Hardware ray tracing on supported GPUs",
+				"Rain, 30 second rewind and cold-gas thrusters",
+			],
 			softwareHelp: { "@type": "CreativeWork", url: guide },
 			sameAs: repo,
-			author: { "@type": "Person", "@id": siteUrl + "#person", name, url: siteUrl },
+			author: person,
 		},
 		{
 			"@type": "BreadcrumbList",
@@ -79,7 +87,7 @@ const structuredData = {
 	url={url}
 	description={description}
 	ogImage="/roadster-racing/og.jpg"
-	ogImageAlt="The silver Roadster on the pit straight at sunset"
+	ogImageAlt="The silver Tesla Roadster on the pit straight at sunset"
 	icons={[
 		{ rel: "icon", href: "/roadster-racing/icon-64.png", type: "image/png", sizes: "64x64" },
 		{ rel: "apple-touch-icon", href: "/roadster-racing/icon-192.png" },
@@ -140,7 +148,7 @@ const structuredData = {
             <picture>
               <source media="(max-width: 699px)" srcset="/roadster-racing/assets/roadster-2400.webp">
               <source type="image/avif" srcset="/roadster-racing/assets/roadster.avif">
-              <img class="silver" decoding="async" style={{backgroundImage: `url(${starter})`}} src="/roadster-racing/assets/roadster.webp" alt="A silver Roadster hovering in the dark" fetchpriority="high" width="4800" height="1600" draggable="false">
+              <img class="silver" decoding="async" style={{backgroundImage: `url(${starter})`}} src="/roadster-racing/assets/roadster.webp" alt="A silver Tesla Roadster hovering in the dark" fetchpriority="high" width="4800" height="1600" draggable="false">
             </picture>
             <svg viewBox="0 0 1000 333.33" class="link-jets" aria-hidden="true">
               <defs>
@@ -294,8 +302,8 @@ const structuredData = {
   </section>
   <section class="about" aria-labelledby="about">
     <h2 id="about">About Roadster Racing</h2>
-    <p>Roadster Racing is a free racing simulator you can play in your browser or download for Mac, Windows and Linux. Pick the Roadster, a Porsche 911 GT3 RS or a boxy Classic, then race up to 11 AI drivers in the dry or the rain.</p>
-    <p>Draw your own track, race friends in split screen, rewind your mistakes and fly the Roadster on its cold-gas thrusters. Drive with a keyboard, or tilt your phone to steer.</p>
+    <p>Roadster Racing is a free racing simulator you can play in your browser, download for Mac, Windows and Linux, or try in beta on iPhone and iPad. Pick the Tesla Roadster, a Porsche 911 GT3 RS or a boxy Classic, then race up to 11 AI drivers in the dry or the rain.</p>
+    <p>Draw your own track, race friends in split screen, rewind your mistakes and fly the Roadster on its cold-gas thrusters. Drive with a keyboard, or tilt your phone to steer. Ray tracing runs on Nvidia RTX cards, and on Macs, iPhones and iPads that support it.</p>
     <nav aria-label="Roadster Racing links">
       <a href={guide}>How to play</a>
       <a href={releasePage}>Roadster Racing downloads</a>
@@ -303,7 +311,10 @@ const structuredData = {
       <a href={controllerBeta}>Controller app beta</a>
       <a href={repo}>Code on GitHub</a>
     </nav>
-    <p>Made by <a href="/">{name}</a></p>
+    <p>Made by <a href="/">{name}</a>. Not affiliated with Tesla or Porsche.</p>
+    <nav aria-label="More projects">
+      {otherProjects("/roadster-racing/").map((p) => <a href={p.href}>{p.title}</a>)}
+    </nav>
   </section>
 </div>
 </main>

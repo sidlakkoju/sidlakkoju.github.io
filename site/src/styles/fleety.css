@@ -385,6 +385,40 @@ body.fl {
 	display: none;
 }
 
+.fl-about > p {
+	max-width: 42em;
+	margin-top: 18px;
+	color: var(--fl-dim);
+	text-wrap: pretty;
+}
+.fl-questions {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 28px 40px;
+	margin: 6px 0;
+	letter-spacing: -0.01em;
+}
+.fl .fl-questions h3 {
+	font: 600 17px/24px var(--lg-font-text);
+}
+.fl-questions p {
+	font: 15px/23px var(--lg-font-text);
+	color: var(--fl-dim);
+	text-wrap: pretty;
+}
+.fl .fl-questions .fl-more {
+	gap: 4px 24px;
+	margin-top: 6px;
+}
+.fl-unseen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .ch-frame {
 	padding: 0 0 26px 36px;
 }
@@ -606,7 +640,9 @@ button.ch-rows:active {
 }
 .fl-footer nav {
 	display: flex;
-	gap: 24px;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px 24px;
 }
 .fl-footer a {
 	color: inherit;
@@ -714,6 +750,10 @@ button.ch-rows:active {
 	.fl-facts {
 		gap: 24px 12px;
 		margin-top: 32px;
+	}
+	.fl-questions {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 22px;
 	}
 	.fl-steps li {
 		grid-template-columns: minmax(0, 1fr);
