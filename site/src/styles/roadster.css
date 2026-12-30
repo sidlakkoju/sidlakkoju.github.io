@@ -92,7 +92,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
 .platforms small{font:500 12px 'JetBrains Mono',monospace;color:#b0b0b0}
 
 @media (scripting:enabled) and (prefers-reduced-motion:no-preference){
- .gallery[data-cold] img{display:none}
+ .shot[data-cold] img{display:none}
 }
 .shot{position:relative;margin:0;width:100%;height:min(100cqh,108cqw);overflow:clip}
 .shot picture{display:block;height:100%}

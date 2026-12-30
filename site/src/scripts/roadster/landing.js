@@ -15,7 +15,7 @@ const reel = stillsReel(scene)
 const rig = one('.rig')
 const shots = [...document.querySelectorAll('.shot')]
 const picker = one('dialog')
-let stops, distance, limit, height, start, reelStart, prepared=false, scrollScreens=0
+let stops, distance, limit, height, start, reelStart, scrollScreens=0
 function liftAt(s){
   return 1 - (1-Math.min(1,s/.4032))**3
 }
@@ -26,11 +26,9 @@ function sync(){
     air.style.transform='translateY(calc(var(--rise) * '+liftAt(scrollScreens)+'))'
     rig.style.opacity=1-.7*Math.min(1,Math.max(0,(y-distance)/(height*.6)))
   }
-  if(y>0 && !prepared){
-    prepared=true
-    reel.prepare()
-  }
-  reel.setPosition((y-reelStart)/height)
+  const progress=(y-reelStart)/height
+  if(y>0)reel.prepare(progress)
+  reel.setPosition(progress)
   if(y>0 && y+height*3.2>=start)demo.prepare()
   demo.setProgress((y-start)/height)
   let at=0

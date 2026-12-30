@@ -1,3 +1,4 @@
+import { linkProgram } from './program.js'
 import { unpackMesh } from './mesh.js'
 
 export function createCar({one, reduced, position}) {
@@ -141,17 +142,8 @@ export function createCar({one, reduced, position}) {
   }`
 
   let draw=null
-  function build(bytes){
-    const program=gl.createProgram()
-    for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
-      const shader=gl.createShader(type)
-      gl.shaderSource(shader,src)
-      gl.compileShader(shader)
-      gl.attachShader(program,shader)
-      gl.deleteShader(shader)
-    }
-    gl.linkProgram(program)
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+  async function build(bytes){
+    const program=await linkProgram(gl,vertex,fragment)
     gl.useProgram(program)
     const [vertexCount,indexCount]=new Uint32Array(bytes,0,2)
     const indexType=vertexCount<65536?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT
@@ -201,7 +193,7 @@ export function createCar({one, reduced, position}) {
       const bytes=import.meta.env.DEV?data:unpackMesh(data)
       await image.decode()
       if(image.naturalWidth>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('Texture too large')
-      draw=build(bytes)
+      draw=await build(bytes)
       if(gl.getError()!==gl.NO_ERROR)throw Error('Mesh upload failed')
     }catch(error){
       console.warn('Using Blender side profile.',error)
