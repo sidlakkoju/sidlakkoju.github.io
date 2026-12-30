@@ -8,7 +8,7 @@
 - Leave existing comments alone, but if a change makes one wrong, delete it rather than rewrite it.
 
 ## Architecture
-- The WebGL renderer in `site/src/scripts/sim/renderer.js` and the native Rust renderer in `gravity_simulation/src/glass.rs` share the glass and planet shaders in `gravity_simulation/src/*.glsl`. Rust supplies the physics for both builds. HTML elements marked `.glass` only supply content, layout, and hit areas.
+- The WebGL renderer in `site/src/scripts/sim/renderer.js` and the native Rust renderer in `gravity_simulation/src/glass.rs` share the glass and planet shaders in `site/src/scripts/sim/shaders/*.glsl`. Rust supplies the physics for both builds. HTML elements marked `.glass` only supply content, layout, and hit areas.
 - Performance: the page script never reads layout or computed styles per frame. Layout is measured once (and on resize), UI animations are JS springs, and the renderer/DOM are written only when values change. Keep it that way.
 - The headline and social icons are rasterized by the page and drawn inside the scene so the glass can refract them. Per-body control sizes are duplicated in `renderer.js`, `home.js` and `index.astro`; keep them in sync.
 - After changing Rust, rebuild the wasm (`cargo build --release --target wasm32-unknown-unknown`), then optimize it into `site/public/sim/` the same way CI does: `npx --yes -p binaryen@132.0.0 wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals gravity_simulation/target/wasm32-unknown-unknown/release/gravity_simulation.wasm -o site/public/sim/physics.wasm`.

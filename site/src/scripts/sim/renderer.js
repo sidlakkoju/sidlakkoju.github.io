@@ -1,8 +1,8 @@
-import planetSource from "../../../../gravity_simulation/src/planet.glsl?raw";
-import glassSource from "../../../../gravity_simulation/src/glass.glsl?raw";
-import blurSource from "../../../../gravity_simulation/src/blur.glsl?raw";
-import downsampleSource from "../../../../gravity_simulation/src/downsample.glsl?raw";
-import differenceSource from "../../../../gravity_simulation/src/difference.glsl?raw";
+import planetSource from "./shaders/planet.glsl?raw";
+import glassSource from "./shaders/glass.glsl?raw";
+import blurSource from "./shaders/blur.glsl?raw";
+import downsampleSource from "./shaders/downsample.glsl?raw";
+import differenceSource from "./shaders/difference.glsl?raw";
 
 const vertexSource = `#version 100
 attribute vec4 rect, tint, shape;

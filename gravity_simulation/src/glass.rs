@@ -129,23 +129,23 @@ void main() {
 }
 "#;
 
-const GLASS_FRAGMENT: &str = include_str!("glass.glsl");
+const GLASS_FRAGMENT: &str = include_str!("../../site/src/scripts/sim/shaders/glass.glsl");
 
 // Planets are simple glass beads: their own color with soft shading, a thin
 // lit edge, and a faint inverted view of the headline/icons behind them
 // (sampled straight from those textures, so the planets don't depend on a
 // render of the scene they're part of).
-const PLANET_FRAGMENT: &str = include_str!("planet.glsl");
+const PLANET_FRAGMENT: &str = include_str!("../../site/src/scripts/sim/shaders/planet.glsl");
 
 // Separable Gaussian, 9 taps folded into 5 using bilinear filtering.
-const BLUR_FRAGMENT: &str = include_str!("blur.glsl");
+const BLUR_FRAGMENT: &str = include_str!("../../site/src/scripts/sim/shaders/blur.glsl");
 
 // 4 bilinear taps = a 4x4 box, so the quarter-res copy doesn't shimmer.
-const DOWNSAMPLE_FRAGMENT: &str = include_str!("downsample.glsl");
+const DOWNSAMPLE_FRAGMENT: &str = include_str!("../../site/src/scripts/sim/shaders/downsample.glsl");
 
 // White text drawn with this blends as `difference`, matching the
 // `mix-blend-mode: difference` the HTML headline used to have.
-const DIFFERENCE_FRAGMENT: &str = include_str!("difference.glsl");
+const DIFFERENCE_FRAGMENT: &str = include_str!("../../site/src/scripts/sim/shaders/difference.glsl");
 
 fn material(fragment: &str, uniforms: Vec<UniformDesc>, textures: Vec<String>, blend: Option<BlendState>) -> Material {
     load_material(
