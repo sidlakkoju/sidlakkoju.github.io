@@ -1,4 +1,3 @@
-import QRCode from "qrcode";
 import { Game, colors } from "./game.js";
 import { host, join } from "./network.js";
 
@@ -18,10 +17,11 @@ const random = (n) =>
     (v) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v % 32],
   ).join("");
 const lan = !!$("meta[name=lan]");
-if (lan) $("nav a").hidden = true;
-else
+if (lan) {
+  $("nav a").hidden = true;
   $(".note").textContent =
-    "One shared screen and a phone for each player. Use the same Wi-Fi with internet access to join.";
+    "One shared screen and a phone for each player. Connect everyone to the same Wi-Fi.";
+}
 const savedCode = location.hash.slice(1).toUpperCase();
 let game,
   code,
@@ -41,16 +41,21 @@ $("#host").onclick = async () => {
   code = random(6);
   game = new Game(render);
   view.innerHTML = "<p>Opening the room…</p>";
-  qr = await QRCode.toDataURL(location.origin + "/party-games/#" + code, {
-    width: 420,
-    margin: 4,
-  });
   const failed = () => {
     clearTimeout(timeout);
     if (!current) view.innerHTML = "<h3>Couldn’t open the room</h3>";
     alert.textContent = "Check your connection and reopen the game library.";
   };
   const timeout = setTimeout(failed, 15000);
+  try {
+    const { default: QRCode } = await import("qrcode");
+    qr = await QRCode.toDataURL(location.origin + "/party-games/#" + code, {
+      width: 420,
+      margin: 4,
+    });
+  } catch {
+    return failed();
+  }
   host(
     code,
     game,

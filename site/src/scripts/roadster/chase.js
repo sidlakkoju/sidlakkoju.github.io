@@ -136,13 +136,16 @@ function handset(phone){
   const text=one('.angle-value'),indicator=one('.angle-dot')
   const brake=one('.brake-bar'),gas=one('.gas-bar'),boost=one('.boost')
   const brakeText=one('.brake-value'),gasText=one('.gas-value'),gasLabel=one('.gas-label')
+  function write(node,value){
+    if(node.textContent!==value)node.textContent=value
+  }
   return {phone,controls([tilt,b,g,push=0]){
     const angle=tilt*Math.PI/90
     indicator.setAttribute('cx',437+65*Math.sin(angle))
     indicator.setAttribute('cy',54-34*Math.cos(angle))
-    text.textContent=(tilt<0?'−':'+')+Math.abs(tilt).toFixed(1)+'°'
-    brakeText.textContent=Math.round(b)+'%'
-    gasText.textContent=Math.round(g)+'%'
+    write(text,(tilt<0?'−':'+')+Math.abs(tilt).toFixed(1)+'°')
+    write(brakeText,Math.round(b)+'%')
+    write(gasText,Math.round(g)+'%')
     gasText.setAttribute('fill',g>75?'#1a1206':'white')
     gasLabel.setAttribute('fill',g>10?'#1a1206':'white')
     brake.setAttribute('y',b<.5?388:362-b*2.61)
@@ -162,12 +165,27 @@ export function controllerScene({one, reduced, spot}){
   const pause=one('.paused'),invite=one('.invite')
   const card=one('.card'),joined=one('.joined')
   const finder=one('.finder'),found=one('.found'),aim=one('.aim'),ok=one('.paired')
-  const poster=film.poster,duelPoster=pair.poster
+  let ready=false
   const end=1+encore/lead
   const still=100
   let target=-.455,t=-.455,raf=0,last=0
   let w,h,spread,full,phoneWidth,finalWidth,restWidth,stack,pairWidth,duoWidth
+  function posters(){
+    const blur=invite.querySelector('img')
+    if(!blur.hasAttribute('src')){
+      blur.src=blur.dataset.src
+      const preview=one('.guest image')
+      preview.setAttribute('href',preview.dataset.src)
+    }
+    for(const video of [film,pair]){
+      const src=reduced.matches?video.dataset.apex:video.dataset.poster
+      if(video.getAttribute('poster')!==src)video.poster=src
+    }
+  }
   async function prepare(){
+    if(ready||reduced.matches)return
+    ready=true
+    posters()
     await solo.prepare()
     duel.prepare()
   }
@@ -285,8 +303,7 @@ export function controllerScene({one, reduced, spot}){
     finalWidth=Math.min(w*.78,h*((h<530?.63:.675)+.129*spread))
     duoWidth=Math.min(w*.84,h*((h<530?.63:.675)+.129*spread))
     pairWidth=Math.min(w*.47,h*(.36+.05*spread))
-    film.poster=reduced.matches?film.dataset.apex:poster
-    pair.poster=reduced.matches?pair.dataset.apex:duelPoster
+    if(ready||reduced.matches)posters()
     draw()
   }
   function stops(){

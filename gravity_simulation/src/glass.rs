@@ -129,222 +129,23 @@ void main() {
 }
 "#;
 
-const GLASS_FRAGMENT: &str = r#"#version 100
-precision highp float;
-
-varying vec2 v_pos;    // fragment position, CSS px
-varying vec2 v_uv;     // (corner radius, alpha)
-varying vec4 v_color;  // (frost, darken, lift, refraction), normalized
-varying vec4 v_shape;  // (center.xy, half-size.xy)
-
-uniform sampler2D SceneTex;
-uniform sampler2D BlurTex;
-uniform vec4 Screen;   // (css width, css height, device pixel ratio, unused)
-
-float sd_round_box(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + r;
-    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
-
-vec2 to_uv(vec2 pos) {
-    // Render targets are stored bottom-up.
-    vec2 uv = clamp(pos / Screen.xy, 0.0, 1.0);
-    uv.y = 1.0 - uv.y;
-    return uv;
-}
-
-vec3 backdrop(vec2 pos, float frost) {
-    vec2 uv = to_uv(pos);
-    return mix(texture2D(SceneTex, uv).rgb, texture2D(BlurTex, uv).rgb, frost);
-}
-
-void main() {
-    vec2 half_size = v_shape.zw;
-    float radius = min(v_uv.x, min(half_size.x, half_size.y));
-    float alpha = v_uv.y;
-    float frost = v_color.x;
-    float darken = v_color.y;
-    float lift = v_color.z * 0.25;
-    float refraction = v_color.w * 32.0;
-
-    vec2 p = v_pos - v_shape.xy;
-    float d = sd_round_box(p, half_size, radius);
-
-    // Analytic-width antialiasing at the silhouette: one device pixel.
-    float px = 1.0 / Screen.z;
-    float coverage = clamp(0.5 - d / px, 0.0, 1.0);
-    if (coverage <= 0.0) discard;
-
-    // Outward surface direction from the distance field gradient.
-    const float e = 0.35;
-    vec2 n = vec2(
-        sd_round_box(p + vec2(e, 0.0), half_size, radius) - sd_round_box(p - vec2(e, 0.0), half_size, radius),
-        sd_round_box(p + vec2(0.0, e), half_size, radius) - sd_round_box(p - vec2(0.0, e), half_size, radius)
-    );
-    n = normalize(n + 1e-6);
-
-    // Lens profile: a circular bevel whose width is the corner radius. For
-    // circles and pills that makes the whole shape a dome; for panels it's a
-    // rounded rim around a flat plate. `bend` is 1 at the silhouette and
-    // falls to 0 where the surface flattens out.
-    float bevel = max(radius, 1.0);
-    float t = clamp(-d / bevel, 0.0, 1.0);
-    float height = sqrt(1.0 - (1.0 - t) * (1.0 - t));
-    float bend = 1.0 - height;
-
-    // Steep rim surfaces tilt rays outward, so the rim shows (compressed)
-    // light from just beyond the edge. A small per-channel spread gives the
-    // faint dispersion fringe real glass has.
-    vec2 offset = n * refraction * bend;
-    vec3 color;
-    color.r = backdrop(v_pos + offset * 1.08, frost).r;
-    color.g = backdrop(v_pos + offset, frost).g;
-    color.b = backdrop(v_pos + offset * 0.92, frost).b;
-
-    // Adaptive dimming: over bright content the glass darkens so the white
-    // labels on top stay legible, the way system glass adapts.
-    float lum = dot(texture2D(BlurTex, to_uv(v_pos)).rgb, vec3(0.2126, 0.7152, 0.0722));
-    float dim = mix(darken, max(darken, 0.6), smoothstep(0.06, 0.5, lum));
-    color = color * (1.0 - dim) + lift;
-
-    // Light catching the bevel. Highlights sit on the two arcs that face the
-    // light axis (both ends, so it reads as a lit edge rather than top-down
-    // lighting with a shadow underneath).
-    float facing = abs(dot(n, normalize(vec2(-0.6, -0.8))));
-    float spec = pow(facing, 4.0);
-    float edge = 1.0 - smoothstep(0.0, 1.0, -d);
-    color += edge * (0.07 + 0.5 * spec);
-    color += pow(bend, 3.0) * spec * 0.18;
-
-    // Nearby light (a planet next to the glass) reflects in the bevel.
-    vec3 env = texture2D(BlurTex, to_uv(v_pos + n * (bevel + 18.0))).rgb;
-    color += env * pow(bend, 1.5) * 0.4;
-
-    gl_FragColor = vec4(color, coverage * alpha);
-}
-"#;
+const GLASS_FRAGMENT: &str = include_str!("glass.glsl");
 
 // Planets are simple glass beads: their own color with soft shading, a thin
 // lit edge, and a faint inverted view of the headline/icons behind them
 // (sampled straight from those textures, so the planets don't depend on a
 // render of the scene they're part of).
-const PLANET_FRAGMENT: &str = r#"#version 100
-precision highp float;
-
-varying vec2 v_pos;    // CSS px
-varying vec4 v_color;  // tint
-varying vec4 v_shape;  // (center.xy, radius, unused)
-
-uniform sampler2D HeroTex;
-uniform sampler2D IconTex;
-uniform vec4 HeroRect;   // x, y, w, h (CSS px); w = 0 when absent
-uniform vec4 Icon0;
-uniform vec4 Icon1;
-uniform vec4 Icon2;
-uniform vec4 IconAlpha;  // per-icon opacity, w = atlas cell count
-uniform vec4 Params;     // x = device px per CSS px for this pass, y = headline opacity
-
-vec3 icon(vec4 rect, float index, float alpha, vec2 q) {
-    vec2 uv = (q - rect.xy) / rect.zw;
-    if (alpha <= 0.0 || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec3(0.0);
-    vec4 t = texture2D(IconTex, vec2((index + uv.x) / IconAlpha.w, uv.y));
-    return t.rgb * t.a * alpha;
-}
-
-// What lies behind a point: the headline and the icons, on black.
-vec3 backdrop(vec2 q) {
-    vec3 c = vec3(0.0);
-    vec2 uv = (q - HeroRect.xy) / HeroRect.zw;
-    if (HeroRect.z > 0.0 && uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) {
-        vec4 t = texture2D(HeroTex, uv);
-        c += t.rgb * t.a * Params.y;
-    }
-    if (IconAlpha.w > 0.0) {
-        c += icon(Icon0, 0.0, IconAlpha.x, q);
-        c += icon(Icon1, 1.0, IconAlpha.y, q);
-        c += icon(Icon2, 2.0, IconAlpha.z, q);
-    }
-    return c;
-}
-
-void main() {
-    vec2 center = v_shape.xy;
-    float r = v_shape.z;
-    vec2 d = v_pos - center;
-    float dist = length(d);
-    float coverage = clamp((r - dist) * Params.x + 0.5, 0.0, 1.0);
-    if (coverage <= 0.0) discard;
-
-    vec2 p = d / r;
-    float rho2 = min(dot(p, p), 1.0);
-    float rho = sqrt(rho2);
-    vec3 n = vec3(p, sqrt(1.0 - rho2));
-    vec3 tint = v_color.rgb;
-    vec3 L = normalize(vec3(-0.45, -0.62, 0.64));
-
-    // Mostly the planet's own color, with gentle shading for volume.
-    vec3 color = tint * mix(0.8, 1.04, dot(n, L) * 0.5 + 0.5);
-
-    // A faint, inverted view of what's behind, like looking through a bead.
-    color += backdrop(center - d * mix(0.5, 1.4, rho2 * rho)) * 0.2;
-
-    // Thin lit edge on the upper left and one soft highlight.
-    float toward = max(dot(p / max(rho, 1e-4), normalize(vec2(-0.6, -0.8))), 0.0);
-    float band = smoothstep(0.84, 0.92, rho) * (1.0 - smoothstep(0.95, 0.99, rho));
-    color = mix(color, vec3(1.0), band * pow(toward, 3.0) * 0.35 + pow(1.0 - n.z, 3.0) * 0.08);
-    color += pow(max(reflect(-L, n).z, 0.0), 50.0) * 0.35;
-
-    gl_FragColor = vec4(color, coverage);
-}
-"#;
+const PLANET_FRAGMENT: &str = include_str!("planet.glsl");
 
 // Separable Gaussian, 9 taps folded into 5 using bilinear filtering.
-const BLUR_FRAGMENT: &str = r#"#version 100
-precision mediump float;
-varying vec2 v_uv;
-uniform sampler2D Texture;
-uniform vec2 Step;
-
-void main() {
-    vec3 c = texture2D(Texture, v_uv).rgb * 0.2270270270;
-    c += texture2D(Texture, v_uv + Step * 1.3846153846).rgb * 0.3162162162;
-    c += texture2D(Texture, v_uv - Step * 1.3846153846).rgb * 0.3162162162;
-    c += texture2D(Texture, v_uv + Step * 3.2307692308).rgb * 0.0702702703;
-    c += texture2D(Texture, v_uv - Step * 3.2307692308).rgb * 0.0702702703;
-    gl_FragColor = vec4(c, 1.0);
-}
-"#;
+const BLUR_FRAGMENT: &str = include_str!("blur.glsl");
 
 // 4 bilinear taps = a 4x4 box, so the quarter-res copy doesn't shimmer.
-const DOWNSAMPLE_FRAGMENT: &str = r#"#version 100
-precision mediump float;
-varying vec2 v_uv;
-uniform sampler2D Texture;
-uniform vec2 Texel;
-
-void main() {
-    vec3 c = texture2D(Texture, v_uv + Texel * vec2(-1.0, -1.0)).rgb;
-    c += texture2D(Texture, v_uv + Texel * vec2(1.0, -1.0)).rgb;
-    c += texture2D(Texture, v_uv + Texel * vec2(-1.0, 1.0)).rgb;
-    c += texture2D(Texture, v_uv + Texel * vec2(1.0, 1.0)).rgb;
-    gl_FragColor = vec4(c * 0.25, 1.0);
-}
-"#;
+const DOWNSAMPLE_FRAGMENT: &str = include_str!("downsample.glsl");
 
 // White text drawn with this blends as `difference`, matching the
 // `mix-blend-mode: difference` the HTML headline used to have.
-const DIFFERENCE_FRAGMENT: &str = r#"#version 100
-precision mediump float;
-varying vec2 v_uv;
-varying vec4 v_color;
-uniform sampler2D Texture;
-
-void main() {
-    vec4 t = texture2D(Texture, v_uv);
-    float a = t.a * v_color.a;
-    gl_FragColor = vec4(t.rgb * a, a);
-}
-"#;
+const DIFFERENCE_FRAGMENT: &str = include_str!("difference.glsl");
 
 fn material(fragment: &str, uniforms: Vec<UniformDesc>, textures: Vec<String>, blend: Option<BlendState>) -> Material {
     load_material(

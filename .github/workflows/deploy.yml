@@ -45,16 +45,13 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
 
-      # wasm-opt -Oz trims ~11% off what rustc emits (397 -> 353 KB). The
-      # feature flags are the ones rustc's wasm32 output uses; binaryen's
-      # defaults reject its bulk-memory ops.
       - name: Optimize wasm and copy it into Astro public dir
         run: |
           mkdir -p site/public/sim
           npx --yes -p binaryen@132.0.0 wasm-opt -Oz \
             --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals \
             gravity_simulation/target/wasm32-unknown-unknown/release/gravity_simulation.wasm \
-            -o site/public/sim/gravity_simulation.wasm
+            -o site/public/sim/physics.wasm
 
       - name: Install site dependencies
         working-directory: site
@@ -66,6 +63,7 @@ jobs:
           npm run build
           node scripts/check-roadster.mjs
           node scripts/check-installers.mjs
+          node --test scripts/*.test.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

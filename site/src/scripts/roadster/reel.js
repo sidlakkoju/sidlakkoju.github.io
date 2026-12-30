@@ -82,8 +82,12 @@ export function stillsReel({reduced}){
     draw()
     raf=u===target?0:requestAnimationFrame(tick)
   }
-  function prepare(){
-    for(const {img} of shots){
+  let warmed=0
+  function prepare(position){
+    if(reduced.matches)return
+    while(warmed<shots.length && (!warmed || position>cuts[warmed-1][0]-1.5)){
+      const {el,img}=shots[warmed++]
+      el.removeAttribute('data-cold')
       img.loading='eager'
       img.decode().catch(()=>{})
     }

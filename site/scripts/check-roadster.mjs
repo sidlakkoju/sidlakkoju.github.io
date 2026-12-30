@@ -18,6 +18,16 @@ for (const [, src] of page.matchAll(/<script[^>]* src="([^"]+)"/g)) {
 	assert.ok(statSync(resolve(dist, "." + src)).size > 0);
 }
 
+const dependencies = [...page.matchAll(/(?:import\(|url\()["']?(\/[^"'()]+\.(?:js|woff2))/g)];
+assert.ok(dependencies.some(([, src]) => src.endsWith(".js")));
+for (const [, src] of dependencies) {
+	if (process.env.ROADSTER_PAGES === "1") assert.ok(src.startsWith("/roadster-racing/"), src);
+	assert.ok(statSync(resolve(dist, "." + src)).size > 0, src);
+}
+assert.ok(statSync(resolve(dist, "roadster-racing/assets/roadster.delta.gz")).size > 0);
+const fleety = readFileSync(resolve(dist, "fleety/index.html"), "utf8");
+assert.ok(fleety.includes('href="https://testflight.apple.com/join/97t2N8fF"'));
+
 const url = "https://sidlakkoju.github.io/roadster-racing/";
 const [, title] = page.match(/<title>([^<]+)<\/title>/);
 assert.ok(title.startsWith("Roadster Racing") && title.length <= 65, title);
@@ -26,7 +36,7 @@ assert.ok(description.startsWith("Roadster Racing") && description.length <= 160
 assert.ok(page.includes('<link rel="canonical" href="' + url + '">'));
 assert.doesNotMatch(page, /<meta name="robots" content="[^"]*noindex/);
 assert.equal(page.match(/<h1[\s>]/g).length, 1);
-for (const [, path] of page.matchAll(/(?:href|src|srcset|poster|data-src|data-apex)="(\/roadster-racing\/(?!play\/)[^"]+)"/g)) {
+for (const [, path] of page.matchAll(/(?:href|src|srcset|poster|data-poster|data-src|data-apex)="(\/roadster-racing\/(?!play\/)[^"]+)"/g)) {
 	assert.ok(statSync(resolve(dist, "." + path)).size > 0, path);
 }
 const [, json] = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
