@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+glam = "0.27"
+quad-rand = "0.2"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 macroquad = "0.4"
 
 # Faster debug builds while still optimizing dependencies (macroquad/miniquad)

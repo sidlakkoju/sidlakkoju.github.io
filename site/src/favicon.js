@@ -78,23 +78,25 @@ export const faviconSvg = svg(grid());
 
 // [frame, duration ms]: idle, a blink, a little pant, a double blink.
 const SEQUENCE = [
-	[{}, 1400],
-	[{ blink: true }, 140],
-	[{ sparkle: 1 }, 900],
-	[{ tongue: true }, 260],
-	[{ sparkle: 1 }, 260],
-	[{ tongue: true }, 260],
-	[{ sparkle: 1 }, 260],
-	[{ tongue: true }, 260],
-	[{}, 1300],
-	[{ blink: true }, 130],
-	[{}, 140],
-	[{ blink: true }, 130],
+	[0, 1400],
+	[1, 140],
+	[2, 900],
+	[3, 260],
+	[2, 260],
+	[3, 260],
+	[2, 260],
+	[3, 260],
+	[0, 1300],
+	[1, 130],
+	[0, 140],
+	[1, 130],
 ];
 
 export function animateFavicon() {
-	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-	const frames = SEQUENCE.map(([opts, ms]) => [`data:image/svg+xml,${encodeURIComponent(svg(grid(opts)))}`, ms]);
+	const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+	if (motion.matches) return;
+	const frames = [{}, { blink: true }, { sparkle: 1 }, { tongue: true }]
+		.map(opts => `data:image/svg+xml,${encodeURIComponent(svg(grid(opts)))}`);
 
 	// Browsers pick one icon from several candidates, so own a single link.
 	for (const link of document.querySelectorAll('link[rel="icon"]')) link.remove();
@@ -103,12 +105,19 @@ export function animateFavicon() {
 	link.type = "image/svg+xml";
 	document.head.append(link);
 
-	let i = 0;
+	let i = 0, timer;
 	const tick = () => {
-		const [href, ms] = frames[i];
-		link.href = href;
-		i = (i + 1) % frames.length;
-		setTimeout(tick, ms);
+		const [frame, ms] = SEQUENCE[i];
+		link.href = frames[frame];
+		i = (i + 1) % SEQUENCE.length;
+		timer = setTimeout(tick, ms);
 	};
-	tick();
+	const update = () => {
+		clearTimeout(timer);
+		if (motion.matches) link.href = frames[0];
+		else if (!document.hidden) tick();
+	};
+	document.addEventListener("visibilitychange", update);
+	motion.addEventListener("change", update);
+	update();
 }
