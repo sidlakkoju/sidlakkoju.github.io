@@ -142,7 +142,7 @@ export const diagram = {
 	groupLabel: "Google",
 	optionalLabel: "Optional",
 	footnote:
-		"The script checks the Worker for updates on each Google Photos page load; no account data is sent. Optional sync uses Sign in with Google for identity only. No analytics.",
+		"The script checks the Worker for updates on each Google Photos page load; no account data is sent. Optional sync uses Sign in with Google for identity only. The script has no analytics.",
 
 	nodes: {
 		userscript: {

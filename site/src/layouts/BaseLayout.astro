@@ -94,5 +94,9 @@ const ogImageUrl = new URL(ogImage, siteUrl).href;
 	</head>
 	<body class={bodyClass}>
 		<slot />
+		<script>
+			import { start } from "../scripts/analytics.js";
+			start();
+		</script>
 	</body>
 </html>
