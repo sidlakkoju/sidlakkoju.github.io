@@ -81,9 +81,9 @@ export function createRenderer(gl, world) {
 	const white = texture(new Uint8Array(4).fill(255));
 	const hero = texture(), icons = texture();
 	const title = new Float32Array(4);
-	const slots = Array.from({ length: 3 }, () => new Float32Array(4));
+	const slots = Array.from({ length: 4 }, () => new Float32Array(4));
 	const opacity = new Float32Array(4);
-	let titleY = 0, alpha = 1, controls = 0;
+	let titleY = 0, alpha = 1, controls = 0, cells = 0;
 	let width, height, scale, targets;
 	const panels = [];
 	let panelCount = 0;
@@ -204,7 +204,7 @@ export function createRenderer(gl, world) {
 		const social = cursor / stride;
 		for (let i = 0; i < slots.length; i++) {
 			const rect = slots[i];
-			if (opacity[i] > 0) quad(rect[0], rect[1], rect[2], rect[3], i/3, 0, (i+1)/3, 1, 1, 1, 1, floor(opacity[i]));
+			if (opacity[i] > 0) quad(rect[0], rect[1], rect[2], rect[3], i/cells, 0, (i+1)/cells, 1, 1, 1, 1, floor(opacity[i]));
 		}
 		const arrows = cursor / stride;
 		if (world.is_paused()) {
@@ -234,8 +234,9 @@ export function createRenderer(gl, world) {
 			gl.uniform4fv(planets.Icon0, slots[0]);
 			gl.uniform4fv(planets.Icon1, slots[1]);
 			gl.uniform4fv(planets.Icon2, slots[2]);
+			gl.uniform4fv(planets.Icon3, slots[3]);
 			gl.uniform4fv(planets.IconAlpha, opacity);
-			gl.uniform4f(planets.Params, w/width, alpha, 0, 0);
+			gl.uniform4f(planets.Params, w/width, alpha, cells, 0);
 			draw(first, headline);
 			if (social > headline) {
 				use(difference);
@@ -291,7 +292,7 @@ export function createRenderer(gl, world) {
 		ui_upload(slot, canvas, x, y, w, h) {
 			bind(slot ? icons : hero);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-			if (slot) opacity[3] = canvas.width / canvas.height;
+			if (slot) cells = canvas.width / canvas.height;
 			else {
 				titleY = y;
 				title.set([x, y, w, h]);

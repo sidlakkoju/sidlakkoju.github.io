@@ -11,13 +11,14 @@ uniform vec4 HeroRect;   // x, y, w, h (CSS px); w = 0 when absent
 uniform vec4 Icon0;
 uniform vec4 Icon1;
 uniform vec4 Icon2;
-uniform vec4 IconAlpha;  // per-icon opacity, w = atlas cell count
+uniform vec4 Icon3;
+uniform vec4 IconAlpha;
 uniform vec4 Params;     // x = device px per CSS px for this pass, y = headline opacity
 
 vec3 icon(vec4 rect, float index, float alpha, vec2 q) {
     vec2 uv = (q - rect.xy) / rect.zw;
     if (alpha <= 0.0 || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec3(0.0);
-    vec4 t = texture2D(IconTex, vec2((index + uv.x) / IconAlpha.w, uv.y));
+    vec4 t = texture2D(IconTex, vec2((index + uv.x) / Params.z, uv.y));
     return t.rgb * t.a * alpha;
 }
 
@@ -29,10 +30,11 @@ vec3 backdrop(vec2 q) {
         vec4 t = texture2D(HeroTex, uv);
         c += t.rgb * t.a * Params.y;
     }
-    if (IconAlpha.w > 0.0) {
+    if (Params.z > 0.0) {
         c += icon(Icon0, 0.0, IconAlpha.x, q);
         c += icon(Icon1, 1.0, IconAlpha.y, q);
         c += icon(Icon2, 2.0, IconAlpha.z, q);
+        c += icon(Icon3, 3.0, IconAlpha.w, q);
     }
     return c;
 }
