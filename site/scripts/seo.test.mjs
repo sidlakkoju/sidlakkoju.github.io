@@ -10,7 +10,7 @@ const text = (html) => html.replaceAll("&amp;", "&").replaceAll("&#38;", "&").re
 const sitemap = read("sitemap.xml");
 assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/g)].map(([, loc]) => loc);
-assert.deepEqual(locations, ["/", "/roadster-racing/", "/roadster-racing/privacy/", "/roadster-racing/support/", "/fleety/", "/photos-swipe/", "/party-games/"].map((path) => origin + path));
+assert.deepEqual(locations, ["/", "/roadster-racing/", "/roadster-racing/privacy/", "/roadster-racing/support/", "/fleety/", "/photos-swipe/"].map((path) => origin + path));
 assert.equal(read("robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 
 const seen = new Set();

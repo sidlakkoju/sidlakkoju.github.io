@@ -69,5 +69,4 @@ export const projects = [
 	},
 ];
 
-export const otherProjects = (href: string) =>
-	[...projects, { href: "/party-games/", title: "Party Games" }].filter((p) => p.href !== href);
+export const otherProjects = (href: string) => projects.filter((p) => p.href !== href);
