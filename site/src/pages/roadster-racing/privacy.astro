@@ -1,0 +1,21 @@
+---
+import RoadsterDoc from "../../layouts/RoadsterDoc.astro";
+import { supportEmail } from "../../data/roadster-support";
+---
+<RoadsterDoc
+	path="/roadster-racing/privacy/"
+	title="Roadster Racing Privacy Policy"
+	heading="Privacy policy"
+	description="How Roadster Racing and Roadster Racing Controller use device data, what happens during browser pairing and how to delete saved data."
+>
+	<p>The source code for Roadster Racing and Roadster Racing Controller is public on <a href="https://github.com/sidlakkoju/roadster-racing">GitHub</a>.</p>
+
+	<p>The apps don't collect, store or share your personal data. Neither app has accounts, ads, analytics or tracking. They use motion sensors, the camera (only to scan a pairing code), the local network and Bluetooth on your device. They never send us that data. Settings and lap times stay on your device. Deleting the app removes them.</p>
+
+	<p>When you pair with the browser game, both devices briefly contact our pairing server on Cloudflare and connection (STUN) servers run by Cloudflare and Google. These servers see your IP addresses. We don't keep any pairing data. See the privacy policies for <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> and <a href="https://policies.google.com/privacy">Google</a>.</p>
+
+	<p>If you email us, we use your address and message only to help you. You can remove the app and device details before sending. We'll delete your email on request.</p>
+
+	<p>Questions? Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> or visit <a href="/roadster-racing/support/">Support</a>.</p>
+	<p class="quiet">Effective December 30, 2026.</p>
+</RoadsterDoc>

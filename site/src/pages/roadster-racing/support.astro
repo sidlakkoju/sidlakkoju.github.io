@@ -1,0 +1,19 @@
+---
+import RoadsterDoc from "../../layouts/RoadsterDoc.astro";
+import { supportEmail } from "../../data/roadster-support";
+
+const repo = "https://github.com/sidlakkoju/roadster-racing";
+---
+<RoadsterDoc
+	path="/roadster-racing/support/"
+	title="Roadster Racing Support"
+	heading="Support"
+	description="Contact support for Roadster Racing and Roadster Racing Controller, report a problem or find the source code and third-party licenses."
+>
+	<h2>Contact</h2>
+	<p>Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.</p>
+	<p>Ask a question or report a problem on <a href={`${repo}/issues`}>GitHub Issues</a> or message <a href="https://x.com/sidlakkoju">Sid Lakkoju on X</a>.</p>
+
+	<p>The source code for both apps is public on <a href={repo}>GitHub</a>. See <a href={`${repo}/blob/main/CREDITS.md`}>CREDITS.md</a> for third-party licenses.</p>
+	<p>Roadster Racing isn't affiliated with or endorsed by any car maker.</p>
+</RoadsterDoc>
