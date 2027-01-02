@@ -4,11 +4,17 @@ The site and the browser version of Roadster Racing count visits with GoatCounte
 
 The site's code is `src/scripts/analytics.js`, loaded on every page by `BaseLayout.astro`. The game's is in `game/web/shell.html` in [roadster-racing](https://github.com/sidlakkoju/roadster-racing). Both post to GoatCounter's `/count` directly instead of loading its `count.js`, which would add a third-party script.
 
-## Leave out your own visits
+## Leave out internal visits
 
-Open <https://sidlakkoju.github.io/#toggle-goatcounter> once in each browser you use. A message confirms it, and it covers the game too. Open it again to undo. Clearing site data, private windows and home screen apps start fresh, so also add your home IP address in GoatCounter under **Settings, Tracking, Ignore IPs**.
+Never open the published site in a browser that counts while testing. Test a local build: only `sidlakkoju.github.io` counts. The site (`src/scripts/audience.js`) and the game (`game/web/shell.html`) both skip every page view, event and experiment when any of these is true. Keep the two lists the same.
 
-Localhost, automated browsers and visitors who send Do Not Track are never counted.
+- The address has `?nogc=1`. This also sets `localStorage.skipgc` to `t`, so that browser is never counted again, on the site or in the game.
+- `localStorage.skipgc` is `t`. Open <https://sidlakkoju.github.io/#toggle-goatcounter> to switch it on or off. A message confirms it.
+- `navigator.webdriver` is true, or the user agent names a headless browser, test tool or bot.
+- The address has `?exp=`, which previews an experiment.
+- The visitor sends Do Not Track.
+
+Apps' own browsers, such as Instagram's, keep separate storage from Safari and may clear it, so use `?nogc=1` on every visit there. Clearing site data, private windows and home screen apps also start fresh. Your home IP address belongs in GoatCounter under **Settings, Tracking, Ignore IPs** too.
 
 ## What is counted
 
@@ -27,14 +33,21 @@ Each event is sent at most once per page load. GoatCounter then counts a repeat 
 | `play-online-click` | "Play on the web" clicked |
 | `outbound-instagram`, `-youtube`, `-github`, `-linkedin`, `-x` | Link to that site clicked |
 | `outbound-<host>` | Any other external link clicked |
-| `play-online-start` | The browser game loaded and shows the garage |
+| `inapp-browser` | The browser game opened inside another app, such as Instagram |
+| `engine-loaded` | The browser game finished downloading |
+| `play-online-start` | The browser game loaded and shows the garage, or is starting a race |
+| `quit-downloading`, `quit-building` | The visitor left during that part of loading |
 | `play-online-failed` | The browser game couldn't start |
 | `race-start`, `hotlap-start`, `free-start`, `topspeed-start` | That mode started in the browser game |
+| `tilt-granted`, `-denied`, `-silent`, `-timeout` | How asking for tilt steering went |
+| `steer-tilt`, `steer-thumbs`, `sideways-play` | How a phone was steered and held when a mode started |
 | `race-finish` | The player finished a race in the browser game |
 | `pair-phone` | A phone connected to the browser game |
 | `played-5min`, `played-15min`, `played-30min` | Time with the browser game open |
 
 A new external link needs no code. Give a new download or TestFlight link its own name in `analytics.js`, and update `scripts/analytics.test.mjs`.
+
+The funnel, in order: `/roadster-racing`, `play-online-click`, `/roadster-racing/play`, `engine-loaded`, `play-online-start`, `race-start`, `race-finish`.
 
 ## Read the numbers
 

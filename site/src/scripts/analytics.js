@@ -58,37 +58,34 @@ function countPage() {
 
 const counted = new Set();
 
-function countClick(click) {
-	if (click.button > 1 || click.defaultPrevented) return;
-	const link = click.target instanceof Element && click.target.closest("a[href]");
-	const event = link && eventFor(link.href);
-	if (!event || counted.has(event)) return;
+function countOnce(event) {
+	if (counted.has(event)) return;
 	counted.add(event);
 	hit({ p: event, t: event, e: "1" });
 }
 
-function optedOut() {
-	try {
-		if (location.hash === "#toggle-goatcounter") {
-			const skip = localStorage.getItem("skipgc") !== "t";
-			if (skip) localStorage.setItem("skipgc", "t");
-			else localStorage.removeItem("skipgc");
-			alert(skip ? "Visits from this browser are no longer counted." : "Visits from this browser are counted again.");
-		}
-		return localStorage.getItem("skipgc") === "t";
-	} catch {
-		return false;
+function countClick(click) {
+	if (click.button > 1 || click.defaultPrevented) return;
+	const link = click.target instanceof Element && click.target.closest("a[href]");
+	const event = link && eventFor(link.href);
+	if (!event) return;
+	countOnce(event);
+	if (event === "play-online-click") {
+		for (const [name, variant] of Object.entries(window.audience.variants)) countOnce(`exp-${name}-${variant}-play`);
 	}
 }
 
 export function start() {
-	if (location.hostname !== "sidlakkoju.github.io" || optedOut()) return;
-	if (navigator.webdriver || navigator.doNotTrack === "1") return;
+	if (!window.audience.counted) return;
 	addEventListener("click", countClick, { passive: true });
 	addEventListener("auxclick", countClick, { passive: true });
 	const count = () => {
-		if (document.visibilityState === "visible") countPage();
-		else document.addEventListener("visibilitychange", count, { once: true });
+		if (document.visibilityState !== "visible") {
+			document.addEventListener("visibilitychange", count, { once: true });
+			return;
+		}
+		countPage();
+		for (const [name, variant] of Object.entries(window.audience.variants)) countOnce(`exp-${name}-${variant}`);
 	};
 	count();
 }
