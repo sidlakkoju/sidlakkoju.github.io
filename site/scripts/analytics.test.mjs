@@ -35,6 +35,10 @@ assert.deepEqual(events("roadster-racing"), ["download-roadster-linux", "downloa
 assert.deepEqual(events("fleety"), ["download-fleety-appimage", "download-fleety-arch", "download-fleety-deb", "download-fleety-mac", "download-fleety-rpm", ...social, "releases-fleety", "testflight-fleety"]);
 assert.deepEqual(events("photos-swipe").filter((event) => !event.startsWith("outbound-")), ["appstore-tampermonkey", "appstore-userscripts", "install-photos-swipe"]);
 
+const landing = readFileSync(resolve(dist, "roadster-racing/index.html"), "utf8");
+assert.match(landing, /audience\.pick\("hero"\)/);
+for (const [, attributes] of landing.matchAll(/<a\b([^>]*href="\/roadster-racing\/play\/"[^>]*)>/g)) assert.doesNotMatch(attributes, /target=/);
+
 const privacy = readFileSync(resolve(dist, "roadster-racing/privacy/index.html"), "utf8");
 assert.match(privacy, /The apps don't collect[^<]*Neither app has accounts, ads, analytics or tracking/);
 assert.match(privacy, /GoatCounter[\s\S]*no cookies[\s\S]*doesn't store your IP address/);

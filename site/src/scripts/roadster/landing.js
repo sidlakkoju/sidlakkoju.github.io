@@ -15,9 +15,10 @@ const reel = stillsReel(scene)
 const rig = one('.rig')
 const shots = [...document.querySelectorAll('.shot')]
 const picker = one('dialog')
+const named = document.documentElement.dataset.hero==='b'
 let stops, distance, limit, height, start, reelStart, scrollScreens=0
 function liftAt(s){
-  return 1 - (1-Math.min(1,s/.4032))**3
+  return named ? 1 : 1 - (1-Math.min(1,s/.4032))**3
 }
 function sync(){
   const y = Math.max(0,Math.min(limit,spot.scrollTop))
@@ -61,9 +62,10 @@ reduced.addEventListener('change',measure)
 measure()
 new ResizeObserver(measure).observe(spot)
 spot.addEventListener('scroll',sync,{passive:true})
-one('.cue').onclick=()=>jump(1)
+const next=named ? 2 : 1
+one('.cue').onclick=()=>jump(next)
 one('.stage').addEventListener('click',e=>{
-  if(spot.dataset.at==='0' && !e.target.closest('button,a'))jump(1)
+  if(spot.dataset.at==='0' && !e.target.closest('button,a'))jump(next)
 })
 document.addEventListener('keydown',e=>{
   if(e.target.closest('dialog,input,select,summary') || (e.key===' ' && e.target.closest('button,a')) || e.altKey || e.metaKey || e.ctrlKey || picker.open)return

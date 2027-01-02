@@ -100,6 +100,8 @@ const structuredData = {
 		<link rel="preload" as="image" href="/roadster-racing/assets/roadster-2400.webp" media="(max-width: 699px)" fetchpriority="high" />
 		<link rel="preload" as="image" href="/roadster-racing/assets/roadster.avif" type="image/avif" media="(min-width: 699.02px)" fetchpriority="high" />
 		<script is:inline>
+			document.documentElement.dataset.hero = audience.pick("hero");
+			if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.documentElement.classList.add("ios");
 			addEventListener("pageswap", (event) => {
 				if (!event.viewTransition) return;
 				event.viewTransition.ready.catch(() => {});

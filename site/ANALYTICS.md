@@ -84,6 +84,7 @@ An experiment shows visitors one of two versions, `a` (how it was) or `b`, at ra
 
 | Name | Where | a | b |
 |---|---|---|---|
+| `hero` | Landing page, first screen | The car alone. The name and Play appear after scrolling | The name, "Play in your browser" and Download at once |
 | `start` | The game, first visit, not inside another app | The menu | A quick race, skipping the menu |
 
 Each one sends these events, where `<v>` is the letter:
@@ -91,6 +92,7 @@ Each one sends these events, where `<v>` is the letter:
 | Event | When |
 |---|---|
 | `exp-<name>-<v>` | The visitor was shown that version |
+| `exp-<name>-<v>-play` | On the landing page, they clicked Play |
 | `exp-<name>-<v>-race` | They started a race |
 | `exp-<name>-<v>-drove` | They were still driving 15 seconds after they started. **This one decides** |
 
