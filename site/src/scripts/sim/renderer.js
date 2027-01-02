@@ -81,8 +81,9 @@ export function createRenderer(gl, world) {
 	const white = texture(new Uint8Array(4).fill(255));
 	const hero = texture(), icons = texture();
 	const title = new Float32Array(4);
-	const slots = Array.from({ length: 4 }, () => new Float32Array(4));
-	const opacity = new Float32Array(4);
+	const slots = Array.from({ length: 5 }, () => new Float32Array(4));
+	const opacity = new Float32Array(slots.length);
+	const firstOpacities = opacity.subarray(0, 4);
 	let titleY = 0, alpha = 1, controls = 0, cells = 0;
 	let width, height, scale, targets;
 	const panels = [];
@@ -235,8 +236,9 @@ export function createRenderer(gl, world) {
 			gl.uniform4fv(planets.Icon1, slots[1]);
 			gl.uniform4fv(planets.Icon2, slots[2]);
 			gl.uniform4fv(planets.Icon3, slots[3]);
-			gl.uniform4fv(planets.IconAlpha, opacity);
-			gl.uniform4f(planets.Params, w/width, alpha, cells, 0);
+			gl.uniform4fv(planets.Icon4, slots[4]);
+			gl.uniform4fv(planets.IconAlpha, firstOpacities);
+			gl.uniform4f(planets.Params, w/width, alpha, cells, opacity[4]);
 			draw(first, headline);
 			if (social > headline) {
 				use(difference);

@@ -231,7 +231,7 @@ pub struct Compositor {
 
 impl Compositor {
     pub fn new() -> Self {
-        let planet_uniforms = ["HeroRect", "Icon0", "Icon1", "Icon2", "Icon3", "IconAlpha", "Params"]
+        let planet_uniforms = ["HeroRect", "Icon0", "Icon1", "Icon2", "Icon3", "Icon4", "IconAlpha", "Params"]
             .iter()
             .map(|n| UniformDesc::new(n, UniformType::Float4))
             .collect();
@@ -320,12 +320,12 @@ impl Compositor {
             Some((t, r, a)) => (t.clone(), vec4(r.x, r.y, r.w, r.h), a),
             None => (self.empty.clone(), Vec4::ZERO, 0.0),
         };
-        let mut icon_rects = [Vec4::ZERO; 4];
-        let mut icon_alpha = Vec4::ZERO;
+        let mut icon_rects = [Vec4::ZERO; 5];
+        let mut icon_alpha = [0.0; 5];
         let mut icon_cells = 0.0;
         let icon_tex = match scene.icons {
             Some((t, slots)) => {
-                for (i, (r, a)) in slots.iter().take(4).enumerate() {
+                for (i, (r, a)) in slots.iter().take(5).enumerate() {
                     icon_rects[i] = vec4(r.x, r.y, r.w, r.h);
                     icon_alpha[i] = *a;
                 }
@@ -341,8 +341,9 @@ impl Compositor {
         self.planet.set_uniform("Icon1", icon_rects[1]);
         self.planet.set_uniform("Icon2", icon_rects[2]);
         self.planet.set_uniform("Icon3", icon_rects[3]);
-        self.planet.set_uniform("IconAlpha", icon_alpha);
-        self.planet.set_uniform("Params", vec4(scale, hero_alpha, icon_cells, 0.0));
+        self.planet.set_uniform("Icon4", icon_rects[4]);
+        self.planet.set_uniform("IconAlpha", vec4(icon_alpha[0], icon_alpha[1], icon_alpha[2], icon_alpha[3]));
+        self.planet.set_uniform("Params", vec4(scale, hero_alpha, icon_cells, icon_alpha[4]));
         gl_use_material(&self.planet);
         draw_quads(&mut self.mesh, &self.planet_vertices, &self.planet_indices);
         gl_use_default_material();
