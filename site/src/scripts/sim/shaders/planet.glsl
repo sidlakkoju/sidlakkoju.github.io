@@ -12,6 +12,7 @@ uniform vec4 Icon0;
 uniform vec4 Icon1;
 uniform vec4 Icon2;
 uniform vec4 Icon3;
+uniform vec4 Icon4;
 uniform vec4 IconAlpha;
 uniform vec4 Params;     // x = device px per CSS px for this pass, y = headline opacity
 
@@ -35,6 +36,7 @@ vec3 backdrop(vec2 q) {
         c += icon(Icon1, 1.0, IconAlpha.y, q);
         c += icon(Icon2, 2.0, IconAlpha.z, q);
         c += icon(Icon3, 3.0, IconAlpha.w, q);
+        c += icon(Icon4, 4.0, Params.w, q);
     }
     return c;
 }

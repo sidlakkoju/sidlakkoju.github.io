@@ -29,7 +29,7 @@ const events = (page) => {
 	const found = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(([, href]) => eventFor(new URL(href, "https://sidlakkoju.github.io/").href));
 	return [...new Set(found.filter(Boolean))].sort();
 };
-const social = ["outbound-github", "outbound-instagram", "outbound-linkedin", "outbound-youtube"];
+const social = ["outbound-github", "outbound-instagram", "outbound-linkedin", "outbound-x", "outbound-youtube"];
 assert.deepEqual(events("."), ["outbound-en.wikipedia.org", ...social].sort());
 assert.deepEqual(events("roadster-racing"), ["download-roadster-linux", "download-roadster-mac", "download-roadster-windows", "outbound-github", "play-online-click", "releases-roadster", "testflight-controller", "testflight-roadster"]);
 assert.deepEqual(events("fleety"), ["download-fleety-appimage", "download-fleety-arch", "download-fleety-deb", "download-fleety-mac", "download-fleety-rpm", ...social, "releases-fleety", "testflight-fleety"]);
